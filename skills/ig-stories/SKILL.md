@@ -65,10 +65,11 @@ público. Passe para o `/ig-reel` como fórmula #16.
   e o primeiro quadro decide se o resto é visto.
 - **Uma ideia por quadro.** Ninguém lê parágrafo em story.
 - **Texto no meio.** Em 1080x1920, texto essencial entre y=269 e y=1248,
-  com 65 pixels livres de cada lado. É a mesma área segura do `/ig-reel`:
-  a margem conservadora do Guia de Anúncios da Meta (14% em cima, 35%
-  embaixo, 6% dos lados), ver `SOURCES.md`. A linha do perfil fica em cima
-  e a barra de resposta fica embaixo.
+  com 65 pixels livres de cada lado, e deixe livres os 130 pixels da
+  direita na metade de baixo, onde ficam os botões de ação. É a mesma área
+  segura do `/ig-reel`: a margem conservadora do Guia de Anúncios da Meta
+  (14% em cima, 35% embaixo, 6% dos lados), ver `SOURCES.md`. A linha do
+  perfil fica em cima e a barra de resposta fica embaixo.
 - **Fale com uma pessoa.** "Você", no singular. Story é a coisa mais parecida
   com DM que não é DM.
 - **Não repostar o próprio post no story sem comentário.** É o quadro mais
@@ -116,3 +117,12 @@ Depois: todo mundo que votou "Já" recebe uma resposta. Esse é o funil inteiro.
 ```
 
 Nada é postado. O usuário posta.
+
+## Acessibilidade
+
+Cada story com imagem ou vídeo leva texto alternativo: uma frase que
+diga o que aparece na imagem e o que o texto na tela diz. Escreva o
+texto alternativo junto com o roteiro da sequência, antes de postar —
+story some em 24 horas e ninguém volta para preencher depois. Enquete,
+pergunta e figurinha precisam funcionar sem a imagem: o texto da
+figurinha tem que fazer sentido sozinho.

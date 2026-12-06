@@ -117,7 +117,7 @@ lista separada com os tempos, e depois:
 
 ```
 REEL PRONTO
-gancho:     #3 Ninguém Te Conta, nota 86 FORTE
+gancho:     #3 Ninguém Te Conta, nota 53 OK
 duração:    28,4s em 9 batidas a 160 ppm
 tela:       6 cartelas
 humano:     4 marcas removidas, nota humana 81 PASSA
@@ -176,12 +176,21 @@ Escreva separado, sempre. Ele é lido antes de ser ouvido.
 
 ```
 GANCHOS  (com nota)
-  86  FORTE  #5  Tempo Encolhido     "Proposta me tomava cinco horas. Hoje leva vinte minutos."
+  53  OK     #5  Tempo Encolhido     "Proposta me tomava cinco horas. Hoje leva vinte minutos."
                                      tela: 5 HORAS -> 20 MIN
-  71  FORTE  #1  Confissão de Custo  "Eu cobrava quatro horas por semana só de formatação. Por dois anos."
+  49  FRACO  #1  Confissão de Custo  "Eu cobrava quatro horas por semana só de formatação. Por dois anos."
                                      tela: 2 ANOS JOGADOS FORA
-  54  OK     #9  Rouba Isso          "Rouba o modelo de proposta que fez isso."
+  37  FRACO  #9  Rouba Isso          "Rouba o modelo de proposta que fez isso."
                                      tela: ROUBA ISSO
 
 Gravando o #5: a proporção é crível, lê de uma vez na tela, e o número é seu.
 ```
+
+## Acessibilidade
+
+A capa do Reel leva texto alternativo: uma frase que diga o que a capa
+mostra e do que o vídeo trata, sem repetir o texto de tela. Escreva o
+texto alternativo junto com o roteiro, antes de gravar — depois de
+postado, quase ninguém volta para preencher. O texto de tela do vídeo
+precisa ser legível sem som: contraste alto, poucas palavras por quadro,
+e nada de informação essencial só na imagem de fundo.

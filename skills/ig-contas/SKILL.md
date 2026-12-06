@@ -78,6 +78,20 @@ Antes de ler ou gravar qualquer arquivo de conta:
 5. **Nunca misture.** O swipe file, o histórico e o plano de uma conta não
    entram no trabalho de outra, a menos que o usuário peça uma visão de todas.
 
+## O bloco "Qual conta" (referência canônica)
+
+A regra acima aparece resumida no começo das outras 13 skills, na seção
+`## Qual conta`: o cabeçalho e o primeiro parágrafo (9 linhas) são o mesmo
+texto em todas elas. O texto canônico desse bloco é o de
+`skills/ig-reel/SKILL.md` — é ele que as demais copiam, byte a byte. O resto
+de cada seção `## Qual conta` é específico da skill e não precisa ser igual.
+
+Para mudar a regra, edite o bloco canônico em `ig-reel/SKILL.md` e replique
+o parágrafo idêntico nas outras 12 skills. O teste de igualdade do bloco
+`Qual conta`, em `tests/test_estrutura`, exige a igualdade e aponta qual
+arquivo divergiu. Não reescreva o bloco numa skill só: uma regra de conta
+diferente por skill é o erro que este teste existe para pegar.
+
 ## Contas do tipo persona
 
 Quando `conta.json` tem `tipo: persona`:

@@ -23,14 +23,19 @@ Uso
   python3 humanizar.py rascunho.txt --relatorio
   python3 humanizar.py rascunho.txt --json
   python3 humanizar.py rascunho.txt -o limpo.txt
+
+Com -o, se o arquivo de saída já existir, o anterior vira backup
+(`limpo.txt.AAAAMMDD-HHMMSS.bak`), a menos que se passe `--sem-backup`.
 """
 
 import argparse
 import json
 import os
 import re
+import shutil
 import sys
 import unicodedata
+from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "cliches.json")
@@ -236,10 +241,22 @@ def render_report(report, out=sys.stderr):
     print("", file=out)
 
 
+def backup(path):
+    """Copia o arquivo existente para `<caminho>.AAAAMMDD-HHMMSS.bak` e
+    devolve o caminho do backup (None se não havia arquivo)."""
+    if not os.path.exists(path):
+        return None
+    destino = f"{path}.{datetime.now().strftime('%Y%m%d-%H%M%S')}.bak"
+    shutil.copy2(path, destino)
+    return destino
+
+
 def main():
     ap = argparse.ArgumentParser(description="Tira a marca de máquina de um rascunho.")
     ap.add_argument("input", nargs="?", default="-", help="arquivo, ou - para stdin")
     ap.add_argument("-o", "--out", help="grava o texto limpo aqui em vez de imprimir")
+    ap.add_argument("--sem-backup", action="store_true",
+                    help="com -o, sobrescreve o arquivo existente sem guardar backup (.bak)")
     ap.add_argument("--relatorio", action="store_true", help="mostra o que mudou (no stderr)")
     ap.add_argument("--json", action="store_true", help="devolve {text, report} em JSON")
     ap.add_argument("--lexico", default=LEX, help="caminho do cliches.json")
@@ -252,6 +269,10 @@ def main():
         print(json.dumps({"text": clean, "report": report}, indent=2, ensure_ascii=False))
         return
     if args.out:
+        if not args.sem_backup:
+            feito = backup(args.out)
+            if feito:
+                print(f"backup do arquivo anterior em {feito}", file=sys.stderr)
         with open(args.out, "w", encoding="utf-8") as fh:
             fh.write(clean)
         print(f"gravado em {args.out}", file=sys.stderr)

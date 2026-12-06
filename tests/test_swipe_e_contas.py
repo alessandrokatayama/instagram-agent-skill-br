@@ -1,10 +1,15 @@
 """Swipe file (ig-viral/swipe.py) e contas (ig-contas/contas.py)."""
 
 import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
-from conftest import carregar, rodar
+from conftest import RAIZ, carregar, rodar
 
 swipe = carregar("ig-viral/swipe.py")
 
@@ -160,3 +165,114 @@ def test_swipe_grava_na_pasta_da_conta(base_contas, arquivo):
 def test_swipe_conta_inexistente(base_contas, arquivo):
     r = rodar("ig-viral/swipe.py", arquivo(TSV), "--conta", "nada", env={"IG_BR_DIR": str(base_contas)})
     assert r.returncode == 2
+
+
+# ---------- fallback da nota de gancho (ig-viral copiado sozinho) ----------
+
+def test_com_ig_reel_junto_usa_o_gancho_oficial():
+    assert swipe.HOOK_FALLBACK is False
+    assert swipe.score_hook is not swipe._score_hook_fallback
+
+
+def test_reserva_reproduz_a_nota_geral():
+    """A reserva simplificada usa a mesma fórmula geral (média 0,6 + pior
+    0,4 - 15 por eliminatório) e os mesmos limiares; nestes dois ganchos
+    ela chega ao mesmo valor do gancho.py oficial."""
+    forte = swipe._score_hook_fallback("Ninguém te conta que seus primeiros 30 reels são feitos pra flopar.")
+    assert forte[1] == pytest.approx(78.7, abs=0.1) and forte[2] == "FORTE" and not forte[3]
+    fraco = swipe._score_hook_fallback("Oi gente, hoje eu queria falar sobre estratégia de conteúdo")
+    assert fraco[1] == pytest.approx(9.6, abs=0.1) and fraco[2] == "FRACO" and fraco[3]
+    assert forte[1] > fraco[1]
+
+
+def test_swipe_sem_ig_reel_da_nota_em_vez_de_pular(tmp_path, arquivo):
+    """Copia só o swipe.py para uma pasta sem ig-reel ao lado e roda de
+    verdade: a nota tem que sair (reserva) e o aviso tem que aparecer."""
+    solo = tmp_path / "solo"
+    solo.mkdir()
+    shutil.copy(RAIZ / "skills" / "ig-viral" / "swipe.py", solo / "swipe.py")
+    checar = tmp_path / "checar.py"
+    checar.write_text(
+        "import importlib.util, sys\n"
+        "spec = importlib.util.spec_from_file_location('swipe_solo', sys.argv[1])\n"
+        "m = importlib.util.module_from_spec(spec)\n"
+        "spec.loader.exec_module(m)\n"
+        "assert m.HOOK_FALLBACK is True, 'devia estar em reserva sem ig-reel'\n"
+        "rows = m.read_rows(sys.argv[2])\n"
+        "a = m.analyse(rows, None)\n"
+        "notas = [r['hook_score'] for r in a['reels']]\n"
+        "assert all(n is not None for n in notas), notas\n"
+        "assert notas[0] > notas[-1]\n"
+        "print('FALLBACK OK', notas)\n",
+        encoding="utf-8")
+    tsv = arquivo(TSV)
+    r = subprocess.run([sys.executable, str(checar), str(solo / "swipe.py"), str(tsv)],
+                       capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr
+    assert "FALLBACK OK" in r.stdout
+    r2 = rodar("ig-viral/swipe.py", tsv, "--saida", tmp_path / "x.md")
+    assert "reserva" not in r2.stderr  # com ig-reel junto, sem aviso de reserva
+
+
+# ---------- backup ao gravar ----------
+
+def test_saida_existente_vira_backup(arquivo, tmp_path):
+    saida = tmp_path / "swipe.md"
+    saida.write_text("swipe antigo\n", encoding="utf-8")
+    r = rodar("ig-viral/swipe.py", arquivo(TSV), "--saida", saida)
+    assert r.returncode == 0, r.stderr
+    backups = list(tmp_path.glob("swipe.md.*.bak"))
+    assert len(backups) == 1 and re.fullmatch(r"swipe\.md\.\d{8}-\d{6}\.bak", backups[0].name)
+    assert backups[0].read_text(encoding="utf-8") == "swipe antigo\n"
+    assert saida.read_text(encoding="utf-8").startswith("# Swipe file")
+    assert "backup do arquivo anterior em" in r.stderr
+
+
+def test_sem_backup_sobrescreve_sem_guardar(arquivo, tmp_path):
+    saida = tmp_path / "swipe.md"
+    saida.write_text("swipe antigo\n", encoding="utf-8")
+    r = rodar("ig-viral/swipe.py", arquivo(TSV), "--saida", saida, "--sem-backup")
+    assert r.returncode == 0, r.stderr
+    assert list(tmp_path.glob("swipe.md.*.bak")) == []
+    assert saida.read_text(encoding="utf-8").startswith("# Swipe file")
+
+
+def test_conta_existente_vira_backup(base_contas, arquivo):
+    contas("criar", "lia", "--arroba", "@lia.criadora", base=base_contas)
+    destino = base_contas / "contas" / "lia" / "swipe.md"
+    destino.write_text("swipe antigo\n", encoding="utf-8")
+    r = rodar("ig-viral/swipe.py", arquivo(TSV), "--conta", "@lia.criadora",
+              env={"IG_BR_DIR": str(base_contas)})
+    assert r.returncode == 0, r.stderr
+    backups = list((base_contas / "contas" / "lia").glob("swipe.md.*.bak"))
+    assert len(backups) == 1 and backups[0].read_text(encoding="utf-8") == "swipe antigo\n"
+
+
+# ---------- ler_meta com conta.json corrompido ----------
+
+def test_ler_meta_corrompido_avisa_e_usa_so_o_nome(base_contas, capsys):
+    contas_mod = carregar("ig-contas/contas.py")
+    contas("criar", "lia", "--arroba", "@lia.criadora", base=base_contas)
+    (base_contas / "contas" / "lia" / "conta.json").write_text("{não é json", encoding="utf-8")
+    meta = contas_mod.ler_meta("lia")
+    assert meta == {"nome": "lia", "corrompido": True}
+    err = capsys.readouterr().err
+    assert "aviso: conta.json corrompido em" in err
+    assert str(base_contas / "contas" / "lia" / "conta.json") in err
+    # E o resto continua funcionando: listar não quebra por causa disso.
+    assert contas("listar", base=base_contas).returncode == 0
+
+
+def test_ler_meta_sem_arquivo_continua_silencioso(base_contas, capsys):
+    contas_mod = carregar("ig-contas/contas.py")
+    (base_contas / "contas" / "lia").mkdir(parents=True)
+    assert contas_mod.ler_meta("lia") == {"nome": "lia"}
+    assert capsys.readouterr().err == ""
+
+
+def test_ler_meta_valido_nao_avisa(base_contas, capsys):
+    contas_mod = carregar("ig-contas/contas.py")
+    contas("criar", "lia", "--arroba", "@lia.criadora", base=base_contas)
+    meta = contas_mod.ler_meta("lia")
+    assert meta["arroba"] == "@lia.criadora" and "corrompido" not in meta
+    assert capsys.readouterr().err == ""

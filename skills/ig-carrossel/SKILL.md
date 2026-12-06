@@ -128,3 +128,12 @@ Legenda: Função B, gancho na linha 1, um pedido, 3 hashtags.
 Os valores do exemplo mostram formato. Nunca use número que o usuário não deu.
 
 Nada é enviado. O usuário posta.
+
+## Acessibilidade
+
+Cada slide leva o seu próprio texto alternativo: uma frase que diga o
+que a imagem mostra e o que o texto do slide diz, sem repetir a legenda
+do post. Escreva o texto alternativo junto com o slide, no
+`exemplo_carrossel.json` — depois de postado, quase ninguém volta para
+preencher. Não use a imagem para carregar informação que só existe nela:
+número, preço e data precisam estar no texto do slide também.

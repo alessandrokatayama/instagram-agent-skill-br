@@ -5,7 +5,7 @@
 ![Idioma: português do Brasil](https://img.shields.io/badge/idioma-pt--BR-009c3b.svg)
 
 **Um agente de IA para Instagram que roda no Claude e no Claude Code, feito
-para o Brasil.** São catorze skills que escrevem roteiro de Reels, legenda,
+para o Brasil.** São dezesseis skills que escrevem roteiro de Reels, legenda,
 carrossel e stories, revisam hashtags, dão nota ao perfil, planejam a semana
 de posts e tiram a "cara de ChatGPT" do texto. Funciona com uma ou várias
 contas de Instagram ao mesmo tempo.
@@ -55,6 +55,19 @@ git clone https://github.com/alessandrokatayama/instagram-agent-skill-br.git
 cp -r instagram-agent-skill-br/skills/ig-* ~/.claude/skills/
 ```
 
+Para verificar a instalação (Python 3.10 ou mais novo, layout intacto e
+testes passando), rode na raiz do repositório clonado:
+
+```bash
+./install.sh
+```
+
+O script só usa bash e python3: confirma a versão do Python, confere que
+as 16 pastas `skills/ig-*` e todos os scripts citados nos `SKILL.md`
+existem, e roda `python3 -m pytest -q tests` (se o pytest não existir,
+tenta instalá-lo num venv temporário). Se algum script estiver ausente,
+ele avisa qual é e falha, em vez de deixar a skill quebrar no uso.
+
 Ou como plugin:
 
 ```
@@ -73,7 +86,7 @@ diga "escreve o voz.md dessa conta a partir disso". Toda skill lê esse arquivo.
 No Instagram ele importa mais do que em outras redes, porque alguém precisa
 falar as palavras em voz alta.
 
-## As catorze skills
+## As dezesseis skills
 
 | comando | o que faz |
 | --- | --- |
@@ -91,6 +104,8 @@ falar as palavras em voz alta.
 | `/ig-dm` | A entrega da palavra-chave, a primeira mensagem, a proposta de collab ou de publi, e os dois follow-ups. Dois. |
 | `/ig-reaproveitar` | Um vídeo, podcast, live ou newsletter vira uma semana de reels e carrosséis que se sustentam sozinhos. |
 | `/ig-auditoria` | Análise do que você já postou. Ranqueia por múltiplo e envios por alcance, não por views. Importa o CSV/TSV do Meta Business Suite com o `importar.py`. |
+| `/ig-anuncios` | O que cada campanha custou e entregou. Lê o CSV/TSV do Meta Business Manager com o `anuncios.py`, calcula CPM, CPC, custo por resultado e ROAS, ranqueia pelo custo por resultado e gera o rascunho de um impulsionamento ou de uma campanha pausada — sem publicar nada. |
+| `/ig-crise` | Guia de crise e reputação: classifica a severidade, dá o checklist de resposta em 1 hora e em 24 horas, diz o que nunca fazer e cobre a LGPD ao lidar com dados de quem reclamou. |
 
 ## Várias contas de Instagram
 
@@ -147,11 +162,12 @@ python3 batidas.py roteiro.txt --alvo 30      # cronometra antes de gravar
 ```
 RANKING DE GANCHOS
 ==============================================================================
-->  79.3 FORTE  Ninguém te conta que seus primeiros 30 reels são feitos pra...
+->  78.7 FORTE  Ninguém te conta que seus primeiros 30 reels são feitos pra...
         mais fraco: TAMANHO (66)
-    61.9 OK     Perdi R$ 18.000 por causa de uma cláusula que faltou no con...
+    61.3 OK     Perdi R$ 18.000 por causa de uma cláusula que faltou no con...
         mais fraco: DIREÇÃO (35)
-    17.2 FRACO  Para de rolar o feed se você quer crescer no Instagram em 2...
+    31.3 FRACO  Para de rolar o feed se você quer crescer no Instagram
+        mais fraco: EM JOGO (20)
         eliminatório: Abre com "para de rolar". Pedir atenção prova que você ainda não conquistou.
      9.6 FRACO  Oi gente, hoje eu queria falar sobre estratégia de conteúdo
         eliminatório: Saudação. Ninguém abre o feed pra ser cumprimentado.
@@ -204,6 +220,9 @@ python3 detectar.py rascunho.txt                 # dá nota em cinco critérios
 python3 detectar.py antes.txt depois.txt         # prova a diferença
 ```
 
+Com `-o`, se o arquivo de saída já existir, o anterior vira backup
+(`limpo.txt.AAAAMMDD-HHMMSS.bak`), a menos que se passe `--sem-backup`.
+
 **O que sai automaticamente:**
 
 - **Caracteres invisíveis.** Espaço de largura zero, junções, marcador de
@@ -211,7 +230,7 @@ python3 detectar.py antes.txt depois.txt         # prova a diferença
   espaços rígidos e estreitos. Seu teclado não produz isso.
 - **Tipografia.** Travessão vira vírgula, meia-risca vira hífen, aspas curvas
   viram retas, reticências de um caractere viram três pontos.
-- **O léxico.** Cerca de 190 palavras e expressões em
+- **O léxico.** 192 palavras e expressões em
   [`cliches.json`](skills/ig-humano/cliches.json), em quatro famílias: cara de
   redação ("além disso", "vale ressaltar que", "nesse sentido"), vocabulário
   de IA ("alavancar", "potencializar", "crucial"), **tradução literal do
@@ -240,23 +259,27 @@ uma terça fraca. Uma conta de 4 mil fazendo 400 mil achou alguma coisa. O
 `swipe.py` ranqueia pelo múltiplo sobre a mediana de cada conta, dá nome à
 fórmula do gancho e mostra o que separa o terço de cima do terço de baixo.
 Aceita cabeçalho em português e números como o Instagram mostra ("48 mil",
-"1,2 mi").
+"1,2 mi"). Se o arquivo de saída (`--conta` ou `--saida`) já existir, o
+anterior vira backup (`swipe.md.AAAAMMDD-HHMMSS.bak`), a menos que se passe
+`--sem-backup`. E se a pasta `ig-reel` não estiver junto da `ig-viral`, a
+nota do gancho usa uma reserva simplificada (só os 5 critérios) e avisa no
+stderr, em vez de sumir sem aviso.
 
 ```
 SWIPE FILE  ·  4 reels  ·  4 contas  ·  base: mediana da conta
 ==============================================================================
-    80.0x  nota  86  #3  Ninguém Te Conta         @confeitaria_ana      96.000
+    80.0x  nota  83  #3  Ninguém Te Conta         @confeitaria_ana      96.000
            "Ninguém te conta que as 20 primeiras propostas são pra perder."
-    15.0x  nota  51  #9  Rouba Isso               @bolo_da_nina         12.000
+    15.0x  nota  50  #9  Rouba Isso               @bolo_da_nina         12.000
            "Rouba esse roteiro de três linhas."
-    13.7x  nota  51  -   sem fórmula              @doces_bia            41.000
+    13.7x  nota  49  -   sem fórmula              @doces_bia            41.000
            "Eu cobrava quatro horas por semana só de formatação. Por dois anos."
      1.2x  nota   5  -   sem fórmula              @chef_rui            240.000
            "Oi gente, tudo bem? Hoje eu vou falar sobre confeitaria."
 ------------------------------------------------------------------------------
 O QUE ESTÁ FUNCIONANDO NESTE LOTE
   terço de cima:         Ninguém Te Conta x1
-  nota mediana:          cima 86  x  baixo 5
+  nota mediana:          cima 83  x  baixo 5
   tamanho mediano:       cima 11 palavras  x  baixo 10 palavras
   sem fórmula:           2 de 4. Leia esses na mão: é ali que se esconde a fórmula que você ainda não tem.
 
@@ -343,11 +366,12 @@ para publi, sorteio e dados pessoais, na dúvida, consulte um advogado.
 
 ## Testes
 
-São 250 testes automáticos, que rodam no GitHub a cada envio, em
-Linux, Windows e macOS e em várias versões do Python. Eles conferem os doze
+São 313 testes automáticos, que rodam no GitHub a cada envio, em
+Linux, Windows e macOS e em várias versões do Python. Eles conferem os treze
 scripts (nota do gancho, mapa de batidas, calibragem do gancho, revisão de
 legenda, humanizador, detector, swipe file, contas, pontuação do perfil,
-importação de insights, renderização de carrossel e exportação do plano),
+importação de insights, renderização de carrossel, exportação do plano e
+análise de anúncios),
 os arquivos de dados (as 26 fórmulas, o léxico e a rubrica) e a coerência
 do pacote: toda skill segue a regra de contas, todo script ou comando que
 uma skill cita existe, e nenhum nome do pacote original ficou para trás.
@@ -369,7 +393,8 @@ reconhecido como pedido, fonte tratada como link, hashtag sem o `#`, ano que
 virava "1.942" e as regras de tamanho do gancho que não batiam entre os dois
 scripts. Se um desses testes falhar, o erro voltou.
 
-Para rodar na sua máquina:
+Para rodar na sua máquina (Python 3.10 ou mais novo, declarado como
+`requires-python` no `pyproject.toml`):
 
 ```bash
 python3 -m pip install pytest
@@ -391,7 +416,7 @@ skills/ig-reel/batidas.py           roteiro para mapa de batidas cronometrado
 skills/ig-reel/calibrar.py          mede a nota do gancho num acervo brasileiro
 skills/ig-reel/corpus_semente.json  corpus-semente para testar o calibrar.py (não é medição)
 skills/ig-legenda/legenda.py        a prévia do corte e a revisão da legenda
-skills/ig-humano/cliches.json       o léxico: ~190 termos, 18 classes invisíveis, 16 vícios
+skills/ig-humano/cliches.json       o léxico: 192 termos, 18 classes invisíveis, 16 vícios
 skills/ig-humano/humanizar.py       as três passadas de limpeza
 skills/ig-humano/detectar.py        o painel de cinco critérios
 skills/ig-viral/swipe.py            ranking por múltiplo e classificação por fórmula
@@ -401,13 +426,19 @@ skills/ig-auditoria/importar.py     importa insights do Meta Business Suite
 skills/ig-carrossel/render.py       gera os slides a partir do template.html
 skills/ig-carrossel/template.html   template 1080x1350 do carrossel
 skills/ig-plano/exportar.py         exporta o plano semanal para .ics e CSV
+skills/ig-anuncios/anuncios.py      lê campanhas do Meta Business Manager e calcula CPM, CPC, custo por resultado e ROAS
+skills/ig-anuncios/exemplo_campanhas.tsv  campanhas fictícias para testar o anuncios.py (não são dados reais)
+skills/ig-crise/SKILL.md            guia de crise e reputação (sem script: é orientação)
 skills/ig-contas/contas.py          cria, lista e troca as contas
 skills/ig-contas/voz.md             modelo do perfil de voz, copiado para cada conta
 tests/                              os testes automáticos
 .github/workflows/testes.yml        roda os testes no GitHub a cada envio
+.github/workflows/benchmark-mensal.yml  mede a AUC do gancho uma vez por mês e falha se cair abaixo de 0,55
 SOURCES.md                          fontes e datas de verificação das regras de plataforma e lei
 CHANGELOG.md                        o que mudou em cada versão
 docs/politica-fork.md               como o núcleo compartilhado com o pacote de YouTube é sincronizado
+docs/anuncios.md                    setup da Graph API para a /ig-anuncios (token, permissão ads_read)
+docs/guia-formatos.md               collab, Shopping e Live: regras e checklist por formato
 ```
 
 ## Perguntas frequentes

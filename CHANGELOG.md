@@ -1,5 +1,71 @@
 # CHANGELOG — instagram-agent-skill-br
 
+## 1.3.0 — não lançado (branch `p1-p2-instagram`)
+
+Correções P1 e P2 da análise crítica de 06/12/2026. Tag `v1.3.0` a criar depois
+do merge do PR — não criar a tag antes, para a versão publicada ser a que
+passou nos testes da branch.
+
+### Adicionado (P1)
+
+- `install.sh`: instala as skills preservando o layout, roda os testes após
+  instalar e avisa se um script estiver ausente.
+- `pyproject.toml`: declara `requires-python >= 3.10` e o pytest como
+  dependência de desenvolvimento; o CI verifica o piso de Python.
+- `tests/test_dados.py`: valida `rubrica.json`, a contagem do léxico e os
+  números de área segura.
+- Teste de igualdade byte a byte do bloco "Qual conta" em todas as skills
+  (exceto `ig-contas`), com o bloco canônico em `ig-reel/SKILL.md`.
+- Testes passam de 250 para 279.
+
+### Corrigido (P1)
+
+- `ig-reel/gancho.py`: termos genéricos removidos de `STAKES` (`não`, `mas`,
+  `já`, `ainda`, `sem`, `antes`, `até`, `nada`, `primeira` e outros) e
+  retornos decrescentes em especificidade, no lugar de `45 + hits*30`.
+- `ig-viral/swipe.py`: independente de `ig-reel` — não quebra mais a nota
+  em silêncio se só a pasta `ig-viral` for copiada.
+- Escritas destrutivas corrigidas: `swipe.py --conta` e `humanizar.py -o`
+  não sobrescrevem mais sem confirmar; `contas.py:ler_meta()` não engole
+  mais JSON corrompido em silêncio.
+
+### Adicionado (P2)
+
+- `ig-anuncios` (skill nova): `anuncios.py` + `exemplo_campanhas.tsv`
+  (fixture fictícia) + `tests/test_anuncios.py`. Lê o CSV/TSV exportado do
+  Meta Business Manager (colunas em PT/EN, números `R$ 18.000`, `48 mil`,
+  `1,2 mi`), calcula CPM, CPC, custo por resultado e ROAS quando houver
+  receita, e ranqueia por custo por resultado. As funções
+  `propor_impulsionar(post, verba)` e `propor_campanha(...)` geram apenas
+  um JSON de rascunho (`rascunho — NÃO publicado, NÃO ativado`); nada é
+  impulsionado, criado ou ativado. Leitor opcional via Graph API
+  (`ler_insights_graph()`), só com `IG_GRAPH_TOKEN` no ambiente, e que
+  falha com erro claro sem o token.
+- `ig-crise` (skill nova): guia de crise e reputação — classificação de
+  severidade em 4 níveis, checklist de resposta em 1h e 24h, o que nunca
+  fazer, e cuidados da LGPD com dados de quem reclamou.
+- `docs/anuncios.md`: setup da Graph API (criar o app Meta, token de
+  acesso, permissão `ads_read`, nunca commitar o token) e a regra de que
+  nada é publicado sem confirmação explícita do usuário.
+- `docs/guia-formatos.md`: collab, Shopping e Live — regras e checklist
+  por formato.
+- Checklist de acessibilidade (texto alternativo) em `ig-carrossel`,
+  `ig-reel`, `ig-stories` e `ig-anuncios`.
+- `.github/workflows/benchmark-mensal.yml`: job mensal (dia 1, 06:00 UTC)
+  que roda `calibrar.py medir --json` e falha se a AUC dentro da conta
+  for menor que 0,55. Até haver corpus real, roda sobre o corpus-semente
+  (teste do pipeline, não medição) e avisa que o resultado sobre a
+  semente não é evidência.
+- 34 testes novos (testes passam de 279 para 313), incluindo os 26 de
+  `test_anuncios.py`.
+
+### Mudado (P2)
+
+- Versão do plugin: 1.2.0 → 1.3.0.
+- README: contagem de skills (14 → 16), de scripts (12 → 13) e de testes
+  (279 → 313), lista de arquivos atualizada e menção ao `anuncios.py` e
+  ao benchmark mensal.
+
 ## 1.2.0 — não lançado (branch `p0-correcoes-instagram`)
 
 Correções P0 da análise crítica de 06/12/2026. Tag `v1.2.0` a criar depois

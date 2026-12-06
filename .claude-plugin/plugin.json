@@ -1,7 +1,7 @@
 {
   "name": "instagram-agent-br",
-  "description": "Catorze skills de Claude para Instagram em português do Brasil, para uma ou várias contas: Reels a partir de 26 fórmulas de gancho com nota e mapa de batidas, pesquisa do que está funcionando no seu nicho, legendas revisadas (corte do '... mais', limite de 5 hashtags, identificação de publi do CONAR), carrosséis, stories, nota do perfil, plano semanal no horário de Brasília, comentários, respostas, DMs, reaproveitamento, auditoria e um humanizador que tira a cara de IA antes de qualquer coisa sair. Nada é postado sem você.",
-  "version": "1.2.0",
+  "description": "Dezesseis skills de Claude para Instagram em português do Brasil, para uma ou várias contas: Reels a partir de 26 fórmulas de gancho com nota e mapa de batidas, pesquisa do que está funcionando no seu nicho, legendas revisadas (corte do '... mais', limite de 5 hashtags, identificação de publi do CONAR), carrosséis, stories, nota do perfil, plano semanal no horário de Brasília, comentários, respostas, DMs, reaproveitamento, auditoria, anúncios com custo por resultado e um humanizador que tira a cara de IA antes de qualquer coisa sair. Nada é postado sem você.",
+  "version": "1.3.0",
   "author": {
     "name": "Alessandro Katayama",
     "url": "https://github.com/alessandrokatayama"

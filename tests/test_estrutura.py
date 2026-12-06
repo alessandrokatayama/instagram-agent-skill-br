@@ -1,4 +1,4 @@
-"""Coerência do pacote: as 14 skills, os arquivos que elas citam e os manifestos."""
+"""Coerência do pacote: as 16 skills, os arquivos que elas citam e os manifestos."""
 
 import json
 import re
@@ -18,8 +18,8 @@ def frontmatter(pasta):
     return m.group(1), texto[m.end():]
 
 
-def test_sao_catorze_skills():
-    assert len(PASTAS) == 14
+def test_sao_dezesseis_skills():
+    assert len(PASTAS) == 16
 
 
 @pytest.mark.parametrize("pasta", PASTAS, ids=NOMES)
@@ -82,3 +82,31 @@ def test_readme_lista_todas_as_skills():
     readme = (RAIZ / "README.md").read_text(encoding="utf-8")
     for nome in NOMES:
         assert f"`/{nome}`" in readme, nome
+
+
+def bloco_qual_conta(pasta):
+    """O bloco 'Qual conta': o cabeçalho e o primeiro parágrafo da seção,
+    isto é, a regra de qual conta usar. O resto da seção é específico de
+    cada skill e não entra na comparação."""
+    texto = (pasta / "SKILL.md").read_text(encoding="utf-8")
+    _, _, resto = texto.partition("## Qual conta\n\n")
+    assert resto, f"{pasta.name}: sem seção '## Qual conta'"
+    return "## Qual conta\n\n" + resto.split("\n\n", 1)[0]
+
+
+def test_bloco_qual_conta_e_identico_em_todas_as_skills():
+    """A regra de qual conta usar é um texto só, copiado em 15 SKILL.md.
+    A referência canônica é o bloco de ig-reel (ver skills/ig-contas/SKILL.md):
+    para mudar a regra, edite ig-reel e replique o parágrafo idêntico nas
+    demais. Byte a byte, sem reescrita: se um dia divergir, este teste diz
+    qual arquivo saiu do padrão."""
+    referencia = bloco_qual_conta(SKILLS / "ig-reel")
+    assert referencia.count("\n") == 8, "o bloco canônico tem 9 linhas"
+    divergentes = []
+    for pasta in PASTAS:
+        if pasta.name == "ig-contas":
+            continue
+        bloco = bloco_qual_conta(pasta)
+        if bloco != referencia:
+            divergentes.append(pasta.name)
+    assert not divergentes, f"bloco 'Qual conta' divergente em: {', '.join(divergentes)}"

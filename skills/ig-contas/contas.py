@@ -65,11 +65,22 @@ def pasta(nome):
 
 
 def ler_meta(nome):
+    caminho = os.path.join(pasta(nome), "conta.json")
     try:
-        with open(os.path.join(pasta(nome), "conta.json"), encoding="utf-8") as fh:
-            return json.load(fh)
-    except (OSError, ValueError):
+        with open(caminho, encoding="utf-8") as fh:
+            dados = json.load(fh)
+    except OSError:
+        # Arquivo inexistente: conta sem metadados ainda, silêncio como antes.
         return {"nome": slug(nome)}
+    except ValueError:
+        # Arquivo existe mas não é JSON válido: avisa e segue só com o nome,
+        # em vez de engolir o problema em silêncio.
+        print(f"aviso: conta.json corrompido em {caminho}, usando só o nome", file=sys.stderr)
+        return {"nome": slug(nome), "corrompido": True}
+    if not isinstance(dados, dict):
+        print(f"aviso: conta.json corrompido em {caminho}, usando só o nome", file=sys.stderr)
+        return {"nome": slug(nome), "corrompido": True}
+    return dados
 
 
 def todas():
