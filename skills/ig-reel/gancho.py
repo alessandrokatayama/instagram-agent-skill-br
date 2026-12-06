@@ -65,21 +65,27 @@ MONEY_WORDS = {
 
 # Palavras que colocam algo em jogo. Gancho sem nenhuma é constatação; com uma,
 # vira motivo pra continuar assistindo.
+# NOTA (P1): os termos genéricos "não", "nao", "mas", "já", "ainda", "sem",
+# "antes", "até", "nada", "primeira" e "zero" foram removidos daqui: eles
+# aparecem em quase toda frase e inflavam a nota sem dizer nada sobre o
+# gancho. "não" continua em IMPERATIVES (abrir com "não..." é imperativo e
+# vale como direção). "zero" saiu daqui porque check_specificity já o conta
+# via SPOKEN_NUMBERS ("zero" é número por extenso, portanto concreto).
 STAKES = {
     "pare", "parei", "parar", "nunca", "jamais", "errado", "errada", "erro",
     "erros", "erramos", "errei", "perdi", "perder", "perdendo", "perdeu",
     "perca", "custou", "custa", "custo", "quebrei", "quebrou", "faliu",
-    "falência", "falhei", "fracasso", "fracassei", "ninguém", "ninguem", "não",
-    "nao", "nem", "desisti", "desistir", "demitido", "demitida", "demiti",
+    "falência", "falhei", "fracasso", "fracassei", "ninguém", "ninguem",
+    "nem", "desisti", "desistir", "demitido", "demitida", "demiti",
     "apaguei", "apague", "apaga", "matou", "mata", "substituiu", "substitui",
     "cortei", "corta", "ganhei", "grátis", "paguei", "cobrei", "cobra",
     "contratei", "economizei", "proibido", "ilegal", "pior", "odeio", "odiava",
     "desperdicei", "golpe", "mentira", "mentiram", "verdade", "segredo",
-    "escondido", "roubaram", "roubou", "antes", "até", "mas", "exceto",
+    "escondido", "roubaram", "roubou", "exceto",
     "problema", "risco", "perigo", "cuidado", "alerta", "arrependo",
-    "arrependimento", "deveria", "devia", "ainda", "já", "sem", "versus", "vs",
+    "arrependimento", "deveria", "devia", "versus", "vs",
     "multa", "prejuízo", "calote", "bloqueado", "bloqueio", "flopou", "flopar",
-    "flop", "primeira", "nada", "zero", "dívida", "reembolso", "devolução",
+    "flop", "dívida", "reembolso", "devolução",
     # verbos de virada, comuns em gancho de história, notícia e esporte
     "abandonou", "abandonar", "desistiu", "expulso", "expulsou", "proibiu",
     "obrigou", "obrigado", "morreu", "sumiu", "acabou", "fechou", "quase",
@@ -124,6 +130,42 @@ DEALBREAKERS = [
 ]
 
 
+# ---------------------------------------------------------------------------
+# ORIGEM DAS CONSTANTES (leia antes de confiar numa nota)
+#
+# Nenhum número abaixo foi medido num corpus brasileiro. São heurísticas
+# arbitrárias, escolhidas a olho pelo autor original (em inglês) e adaptadas
+# para o português sem revalidação — o docstring do módulo diz o mesmo. O
+# `calibrar.py` desta pasta existe para medir a nota num acervo brasileiro;
+# até lá, use a nota para matar gancho obviamente fraco, não como previsão.
+# Não há AUC brasileiro publicado para este avaliador; não invente um.
+#
+# O que cada constante é, e de onde veio:
+# - 160 ppm (2,67 palavras/s em check_length): ritmo de fala adotado pelo
+#   autor original; sem medição de fala brasileira. Define o "ideal 5 a 10
+#   palavras" (~2 a 3,7 s) e as penalidades de tamanho (-20 por palavra
+#   abaixo de 5; -11 por palavra acima de 10).
+# - -12 por mais de 65 caracteres (check_length): "duas linhas de texto
+#   grande na tela", palpite de layout, sem medição de tela.
+# - 15 / 45 / 25 / 15 / 8, teto 100 (check_specificity): retornos
+#   decrescentes arbitrários — 0 marcadores vale 15; o 1º vale +30 (45+25),
+#   o 2º +15, cada um depois +8. Antes era `45 + hits*30`, que saturava em
+#   100 com 2 marcadores; a troca só suaviza a curva, não calibra nada.
+# - 20 / 70 / 100 (check_stakes): 0, 1 ou 2+ marcadores de tensão. Palpite.
+# - 30 de penalidade por abertura fraca e bases 100 / 70 / 40 / 30 por
+#   posição do conteúdo (check_frontload): palpite.
+# - 100 / 90 / 70 / 35 (check_address): falar com o espectador, imperativo,
+#   primeira pessoa, terceira pessoa. Palpite.
+# - -15 por eliminatório (run): cada flag de DEALBREAKERS tira 15 da nota.
+#   Palpite; um eliminatório sozinho já impede o veredito FORTE.
+# - Pesos 0,6 (média) / 0,4 (pior critério) em run: "a propriedade mais
+#   fraca limita o gancho", na intuição do autor original, sem medição.
+# - FORTE >= 70 com o pior critério >= 55; OK >= 50 (run): limiares
+#   arbitrários, sem ponto de corte medido. O `calibrar.py` pode sugerir
+#   outros quando houver corpus; estes não mudam sozinhos.
+# ---------------------------------------------------------------------------
+
+
 def clamp(n):
     return max(0.0, min(100.0, n))
 
@@ -145,6 +187,10 @@ def low_tokens(text):
 def check_length(text):
     """O gancho precisa chegar antes do dedo mexer. Uns dois segundos."""
     n = len(words(text))
+    # 160 ppm = 2,67 palavras/s: ritmo de fala arbitrário, sem medição
+    # brasileira (ver ORIGEM DAS CONSTANTES acima). 5 a 10 palavras é o
+    # "ideal" que daí decorre; -20 por palavra abaixo de 5 e -11 por palavra
+    # acima de 10 são palpites, não pontos medidos.
     secs = n / 2.67                      # ~160 palavras por minuto, falado
     chars = len(text.strip())
     # Alinhado com o batidas.py: o gancho cabe em ~3,5s, umas 10 palavras a 160 ppm.
@@ -154,6 +200,8 @@ def check_length(text):
         score = clamp(100 - (5 - n) * 20)
     else:
         score = clamp(100 - (n - 10) * 11)
+    # -12 por mais de 65 caracteres: "duas linhas de texto grande na tela",
+    # palpite de layout, sem medição.
     if chars > 65:                       # duas linhas de texto grande na tela
         score -= 12
     return clamp(score), f"{n} palavras, {chars} caracteres, ~{secs:.1f}s falado (ideal 5 a 10 palavras)"
@@ -166,7 +214,16 @@ def check_specificity(text):
     low = low_tokens(text)
     spoken = [w for w in low if w in SPOKEN_NUMBERS or w in MONEY_WORDS]
     hits = len(nums) + len(propers) + len(spoken)
-    score = 15.0 if hits == 0 else clamp(45 + hits * 30)
+    # Retornos decrescentes arbitrários (ver ORIGEM DAS CONSTANTES): 0 hits
+    # vale 15; o 1º marcador leva a 70, o 2º a 85, cada um depois soma 8,
+    # com teto em 100 (4+ marcadores). Não é curva calibrada: só evita que
+    # o 2º marcador já sature a nota, como fazia `45 + hits*30`.
+    if hits == 0:
+        score = 15.0
+    else:
+        # 45 de base + 25 pelo 1º marcador + 15 pelo 2º + 8 por cada demais.
+        score = clamp(45 + 25 * min(hits, 1) + 15 * min(max(hits - 1, 0), 1)
+                      + 8 * max(hits - 2, 0))
     found = ", ".join(nums[:2] + sorted(propers)[:2] + spoken[:2])
     return score, (f"{hits} marcador(es) concreto(s)" + (f": {found}" if found else
                    " - sem número, sem nome, nada verificável"))
@@ -178,6 +235,8 @@ def check_stakes(text):
     if re.search(r"R\$\s?\d", text):
         markers.append("um preço")
     n = len(markers)
+    # 20 / 70 / 100 para 0, 1 ou 2+ marcadores: valores arbitrários, sem
+    # medição (ver ORIGEM DAS CONSTANTES).
     score = {0: 20.0, 1: 70.0}.get(n, 100.0)
     detail = f"{n} marcador(es) de tensão" + (f": {', '.join(markers[:4])}" if markers else
                                               " - nada está em jogo nesta frase")
@@ -194,6 +253,7 @@ def check_frontload(text):
     penalty, hit_opener = 0, None
     for weak in WEAK_OPENERS:
         if opener == weak or opener.startswith(weak + " ") or low[0] == weak:
+            # -30 por abertura fraca: penalidade arbitrária, sem medição.
             penalty, hit_opener = 30, weak
             break
     payload = None
@@ -211,12 +271,17 @@ def check_frontload(text):
         base, where = 70.0, f"conteúdo na palavra {payload + 1}, dá pra trazer pra frente"
     else:
         base, where = 40.0, f"conteúdo na palavra {payload + 1}, tarde demais"
+    # Bases 100 / 70 / 40 / 30 por posição do conteúdo: arbitrárias, sem medição.
     detail = where + (f"; abertura fraca \"{hit_opener}\"" if hit_opener else "")
     return clamp(base - penalty), detail
 
 
 def check_address(text):
-    """Falando com uma pessoa, ou solto no ar."""
+    """Falando com uma pessoa, ou solto no ar.
+
+    Valores 100 / 90 / 70 / 35 (fala com o espectador / imperativo /
+    primeira pessoa / terceira pessoa): arbitrários, sem medição.
+    """
     low = text.lower()
     w = low_tokens(text)
     if re.search(r"\b(você|voce|vc|cê|ce|seu|sua|seus|suas|te|ti|contigo|tu|teu|tua)\b", low):
@@ -242,6 +307,10 @@ def run(text):
     flags = [msg for pattern, msg in DEALBREAKERS if pattern.search(text)]
     scores = [results[c][0] for c in CHECKS]
     # A propriedade mais fraca limita o gancho: basta uma ruim pro dedo seguir.
+    # Pesos 0,6 (média) / 0,4 (pior critério), -15 por eliminatório e
+    # limiares FORTE >= 70 com pior critério >= 55 / OK >= 50: todos
+    # arbitrários, sem medição em corpus brasileiro (ver ORIGEM DAS
+    # CONSTANTES). Um eliminatório impede FORTE por si só.
     overall = clamp(statistics.mean(scores) * 0.6 + min(scores) * 0.4 - len(flags) * 15)
     verdict = "FORTE" if overall >= 70 and min(scores) >= 55 and not flags else (
         "OK" if overall >= 50 else "FRACO")

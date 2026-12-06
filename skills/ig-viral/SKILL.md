@@ -133,7 +133,11 @@ python3 swipe.py coletados.tsv --conta <conta>
 
 Ele calcula o múltiplo, dá nome à fórmula de gancho usando as mesmas 26
 fórmulas com que o `/ig-reel` escreve, dá nota a cada gancho com o
-`gancho.py` e mostra o que separa o terço de cima do terço de baixo.
+`gancho.py` e mostra o que separa o terço de cima do terço de baixo. Se o
+arquivo de saída já existir, o anterior vira backup
+(`swipe.md.AAAAMMDD-HHMMSS.bak`), a menos que se passe `--sem-backup`. Se a
+pasta `ig-reel` não estiver junto, a nota usa uma reserva simplificada (só
+os 5 critérios) e avisa — nunca some em silêncio.
 
 ## Passo 4: diga o que significa, com cuidado
 
@@ -171,18 +175,18 @@ Isto é o que o `swipe.py` imprime — copie o formato, não invente outro:
 ```
 SWIPE FILE  ·  4 reels  ·  4 contas  ·  base: mediana da conta
 ==============================================================================
-    80.0x  nota  86  #3  Ninguém Te Conta         @confeitaria_ana      96.000
+    80.0x  nota  83  #3  Ninguém Te Conta         @confeitaria_ana      96.000
            "Ninguém te conta que as 20 primeiras propostas são pra perder."
-    15.0x  nota  51  #9  Rouba Isso               @bolo_da_nina         12.000
+    15.0x  nota  50  #9  Rouba Isso               @bolo_da_nina         12.000
            "Rouba esse roteiro de três linhas."
-    13.7x  nota  51  -   sem fórmula              @doces_bia            41.000
+    13.7x  nota  49  -   sem fórmula              @doces_bia            41.000
            "Eu cobrava quatro horas por semana só de formatação. Por dois anos."
      1.2x  nota   5  -   sem fórmula              @chef_rui            240.000
            "Oi gente, tudo bem? Hoje eu vou falar sobre confeitaria."
 ------------------------------------------------------------------------------
 O QUE ESTÁ FUNCIONANDO NESTE LOTE
   terço de cima:         Ninguém Te Conta x1
-  nota mediana:          cima 86  x  baixo 5
+  nota mediana:          cima 83  x  baixo 5
   tamanho mediano:       cima 11 palavras  x  baixo 10 palavras
   sem fórmula:           2 de 4. Leia esses na mão: é ali que se esconde a fórmula que você ainda não tem.
 
