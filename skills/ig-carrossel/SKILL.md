@@ -78,19 +78,27 @@ N+1       RESUMO    tudo numa lista. É o slide do print.
 
 ## Gerando os arquivos
 
-O Instagram quer 1080x1350 (4:5), JPEG ou PNG, até 20 itens. Monte em HTML e
-imprima cada slide:
+O Instagram quer 1080x1350 (4:5), JPEG ou PNG, até 20 itens. Gere os slides
+com o `render.py` e o `template.html` desta pasta, em vez de montar o HTML
+na mão. Escreva o texto slide a slide num JSON (um objeto por slide, com
+`tipo`, `titulo` e `texto`, ou `itens` no slide de resumo) e rode:
 
 ```bash
-# uma <section> por slide, 1080x1350, page-break-after: always
-# depois Chrome headless --print-to-pdf, ou o conversor HTML para imagem que você já usa
+python3 render.py exemplo_carrossel.json --saida carrossel.html
 ```
 
-Escreva o HTML com `width:1080px; height:1350px`, uma cor de destaque só, e
-fonte de no mínimo 32px, porque vai ser lido num celular a um terço do tamanho
-real. Use uma fonte com acentuação completa (á, ã, ç, õ); fonte decorativa sem
-"ç" quebra o slide. Se o projeto tem uma skill de marca ou um design system,
-use, e não invente paleta.
+O `render.py` confere as regras: 6 a 10 slides, capa com 6 palavras ou
+menos, título de 3 a 7 palavras, no máximo 25 palavras por slide — e avisa
+quando uma estoura. Um exemplo preenchido está em
+`exemplo_carrossel.json`. Depois, Chrome headless `--print-to-pdf`, ou o
+conversor HTML para imagem que você já usa.
+
+O `template.html` já vem em 1080x1350, com uma cor de destaque só: troque o
+valor de `--destaque` para a cor da conta. Fonte de no mínimo 32px, porque
+vai ser lido num celular a um terço do tamanho real. Use uma fonte com
+acentuação completa (á, ã, ç, õ); fonte decorativa sem "ç" quebra o slide.
+Se o projeto tem uma skill de marca ou um design system, use, e não invente
+paleta.
 
 ## Saída
 

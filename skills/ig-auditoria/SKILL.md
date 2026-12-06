@@ -35,6 +35,22 @@ Peça o que o usuário tiver:
   vale mais que o resto junto.
 - Ou só os posts e as visualizações, que dá para uma primeira passada.
 
+Se você tem o export do Meta Business Suite, não cole print: rode o
+`importar.py`, que lê o CSV ou TSV e calcula múltiplo, envios por alcance e
+seguidores por alcance:
+
+```bash
+python3 importar.py insights.csv
+python3 importar.py insights.tsv --json
+```
+
+Ele aceita as colunas em português ou inglês (visualizações/views,
+alcance/reach, compartilhamentos/shares, seguidores_ganhos,
+retencao_3s) e números como o Instagram mostra ("4.100", "48 mil",
+"1,2 mi"). Só a coluna de visualizações é obrigatória; as outras, quando
+faltam, ficam em branco e o script avisa. Um exemplo está em
+`exemplo-insights.tsv`.
+
 Os nomes no aplicativo mudam de tempos em tempos ("Contas alcançadas",
 "Visualizações", "Compartilhamentos"). Se o print estiver em inglês, traduza
 sem drama; a métrica é a mesma.
