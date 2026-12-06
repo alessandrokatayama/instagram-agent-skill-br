@@ -16,7 +16,7 @@ passou nos testes da branch.
   números de área segura.
 - Teste de igualdade byte a byte do bloco "Qual conta" em todas as skills
   (exceto `ig-contas`), com o bloco canônico em `ig-reel/SKILL.md`.
-- Testes passam de 250 para 279.
+- Testes passam de 250 para 313 no total desta versão (279 ao fim do P1, mais 34 no P2).
 
 ### Corrigido (P1)
 
