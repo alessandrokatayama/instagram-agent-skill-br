@@ -1,10 +1,8 @@
 # CHANGELOG — instagram-agent-skill-br
 
-## 1.3.0 — não lançado (branch `p1-p2-instagram`)
+## 1.3.0 — lançado em 6 de dezembro de 2026
 
-Correções P1 e P2 da análise crítica de 06/12/2026. Tag `v1.3.0` a criar depois
-do merge do PR — não criar a tag antes, para a versão publicada ser a que
-passou nos testes da branch.
+Correções P1 e P2 da análise crítica de 06/12/2026. Tag `v1.3.0` publicada em 6 de dezembro de 2026.
 
 ### Adicionado (P1)
 
@@ -66,11 +64,9 @@ passou nos testes da branch.
   (279 → 313), lista de arquivos atualizada e menção ao `anuncios.py` e
   ao benchmark mensal.
 
-## 1.2.0 — não lançado (branch `p0-correcoes-instagram`)
+## 1.2.0 — lançado em 6 de dezembro de 2026
 
-Correções P0 da análise crítica de 06/12/2026. Tag `v1.2.0` a criar depois
-do merge do PR — não criar a tag antes, para a versão publicada ser a que
-passou nos testes da branch.
+Correções P0 da análise crítica de 06/12/2026. Tag `v1.2.0` publicada em 6 de dezembro de 2026.
 
 ### Adicionado
 
