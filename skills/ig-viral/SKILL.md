@@ -166,27 +166,36 @@ possa falar amanhã.
 
 ## Saída
 
+Isto é o que o `swipe.py` imprime — copie o formato, não invente outro:
+
 ```
-SWIPE  ·  38 reels  ·  7 contas  ·  base: mediana da conta
+SWIPE FILE  ·  4 reels  ·  4 contas  ·  base: mediana da conta
+==============================================================================
+    80.0x  nota  86  #3  Ninguém Te Conta         @confeitaria_ana      96.000
+           "Ninguém te conta que as 20 primeiras propostas são pra perder."
+    15.0x  nota  51  #9  Rouba Isso               @bolo_da_nina         12.000
+           "Rouba esse roteiro de três linhas."
+    13.7x  nota  51  -   sem fórmula              @doces_bia            41.000
+           "Eu cobrava quatro horas por semana só de formatação. Por dois anos."
+     1.2x  nota   5  -   sem fórmula              @chef_rui            240.000
+           "Oi gente, tudo bem? Hoje eu vou falar sobre confeitaria."
+------------------------------------------------------------------------------
+O QUE ESTÁ FUNCIONANDO NESTE LOTE
+  terço de cima:         Ninguém Te Conta x1
+  nota mediana:          cima 86  x  baixo 5
+  tamanho mediano:       cima 11 palavras  x  baixo 10 palavras
+  sem fórmula:           2 de 4. Leia esses na mão: é ali que se esconde a fórmula que você ainda não tem.
 
-ACIMA DE 3x
-  38,4x  nota 86  #3  Ninguém Te Conta   @conta_a   412.000  (mediana 10.700)
-  11,2x  nota 79  #9  Rouba Isso         @conta_c   180.000  (mediana 16.100)
-  ...
-
-O QUE ESTÁ APARECENDO MAIS
-  #3 Ninguém Te Conta   x5 no terço de cima, 0 no de baixo
-  #2 Ordem Negativa     x4
-  tamanho do gancho     8 palavras em cima, 19 embaixo
-
-SEM FÓRMULA (6)
-  Dois deles têm o mesmo formato, que não está no ganchos.json: um gancho que
-  abre lendo em voz alta o comentário de outra pessoa. Vale acrescentar.
-
-SUA VERSÃO
-  #3  "Ninguém te conta que as 20 primeiras propostas são pra perder."
-  ...
+  Lote coletado na mão é evidência, não prova. Doze reels não mostram nada;
+  quarenta em seis contas mostram alguma coisa. Colete mais antes de acreditar.
 ```
+
+As contas e os números acima são exemplos inventados para mostrar a saída.
+
+Depois do que o script imprime, escreva a sua leitura, como nos passos 4
+e 5: as fórmulas que mais aparecem no terço de cima, o que ele tem em comum,
+as linhas sem fórmula lidas na mão e a versão do usuário de cada uma das
+três fórmulas de cima.
 
 Grave o swipe file em `{pasta da conta}/swipe.md`. O `/ig-reel` e o
 `/ig-plano` leem esse arquivo, e esse é o ponto: depois que isto roda uma vez,

@@ -1,0 +1,282 @@
+{
+ "tipo": "corpus-semente",
+ "aviso": "CORPUS-SEMENTE, NÃO É UMA MEDIÇÃO. Os 26 'bons' são os exemplos das fórmulas de ganchos.json (padrões que a skill ensina), não Reels que performaram bem. Os 20 'ruins' são ganchos ruins de propósito, inventados para o teste. Este arquivo existe só para testar o pipeline do calibrar.py. A medição real exige um acervo brasileiro montado pelo usuário: 30 ganchos bons e 30 ruins, rotulados pelo múltiplo sobre a mediana da conta (ver /ig-auditoria), de preferência de mais de um nicho. Nenhum AUC calculado sobre este arquivo deve ser publicado como resultado. Os textos de tests/conftest.py (TEXTO_HUMANO e TEXTO_MAQUINA) são fixtures do detector de texto gerado (/ig-humano) e não entram aqui, porque não são ganchos.",
+ "itens": [
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "R$ 18 mil foi o que uma cláusula esquecida me custou.",
+   "origem": "ganchos.json #1 Confissão de Custo"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Pare de postar três vezes por dia. Poste duas e responda todo comentário na primeira hora.",
+   "origem": "ganchos.json #2 Ordem Negativa"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Ninguém te conta que seus primeiros 30 reels são feitos pra flopar.",
+   "origem": "ganchos.json #3 Ninguém Te Conta"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Essa ferramenta de R$ 60 substituiu o editor que eu pagava R$ 2.000 por mês.",
+   "origem": "ganchos.json #4 A Troca"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Proposta me tomava cinco horas. Hoje leva vinte minutos.",
+   "origem": "ganchos.json #5 Tempo Encolhido"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Postei um reel por dia durante 60 dias. Olha o que aconteceu com o meu direct.",
+   "origem": "ganchos.json #6 O Recibo"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Você está escrevendo legenda errado, e a culpa não é sua. O Instagram esconde tudo depois da primeira linha.",
+   "origem": "ganchos.json #7 Jeito Errado, Jeito Certo"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Passei seis anos vendendo contrato de agência. Isso a gente nunca colocava na proposta.",
+   "origem": "ganchos.json #8 Bastidor Revelado"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Rouba esse follow-up de quatro linhas. Levei dois anos e muito cliente perdido pra chegar nele.",
+   "origem": "ganchos.json #9 Rouba Isso"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Se seu reel tem view e não traz seguidor, os próximos 40 segundos resolvem.",
+   "origem": "ganchos.json #10 Se Isso, Então Assista"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Cinco ajustes de legenda que dobram os salvamentos. O quarto é o que ninguém faz.",
+   "origem": "ganchos.json #11 Lista Com Favorito"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "\"Não quero aparecer na câmera.\" Beleza. Essa é a versão sem rosto que vende do mesmo jeito.",
+   "origem": "ganchos.json #12 A Objeção"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Esse era meu perfil em março. Esse é ele hoje. Mudei só o campo de nome.",
+   "origem": "ganchos.json #13 Antes e Depois"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Fotógrafo que cobra menos de R$ 2 mil: essa é a página de preço que você anda evitando.",
+   "origem": "ganchos.json #14 O Chamado"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Meus primeiros 47 reels tiveram média de 300 views. O 48º fez 400 mil. Uma coisa mudou.",
+   "origem": "ganchos.json #15 Histórico de Flop"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "\"Como eu posto com constância sem odiar o processo?\" Recebo essa toda semana.",
+   "origem": "ganchos.json #16 Pergunta Literal"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Carrossel ou reels. Testei os dois por 90 dias e não foi nem perto.",
+   "origem": "ganchos.json #17 Frente a Frente"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Olha o que acontece quando eu colo a legenda de um concorrente aqui.",
+   "origem": "ganchos.json #18 Demo Sem Introdução"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "O corte da sua grade muda no segundo em que você posta um reel. Ajusta as capas antes.",
+   "origem": "ganchos.json #19 O Prazo"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Você não precisa de nicho. Precisa de uma pessoa que você consiga nomear.",
+   "origem": "ganchos.json #20 Permissão"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "...e foi aí que o cliente pediu o dinheiro de volta. Três dias depois de aprovar.",
+   "origem": "ganchos.json #21 Começo no Meio"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Quem espera nunca alcança.",
+   "origem": "ganchos.json #22 Ditado Invertido"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "{{N}}% de quem assiste seus reels não te segue. Olha nos seus próprios insights.",
+   "origem": "ganchos.json #23 A Estatística"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Essa é a nova air fryer de R$ 300, e ela resolve a única coisa que eu odiava na antiga.",
+   "origem": "ganchos.json #24 A Revelação"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "Teve uma aluna minha que fez a primeira venda em nove dias. (Só use se for verdade, e diga quem é.)",
+   "origem": "ganchos.json #25 Resultado de Outra Pessoa"
+  },
+  {
+   "conta": "exemplo-de-formula",
+   "grupo": "bom",
+   "gancho": "O jeito mais rápido de ganhar confiança é juntar prova que ninguém consegue contestar.",
+   "origem": "ganchos.json #26 O Superlativo"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Oi gente, tudo bem? Hoje eu vou falar sobre produtividade.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "E aí, pessoal, sejam muito bem-vindos.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Bom dia, boa tarde, boa noite, dependendo de quando você assiste.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Antes de começar, me segue aqui e ativa as notificações.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Nesse vídeo eu vou falar sobre um assunto muito importante.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Hoje eu trouxe um conteúdo diferente pra vocês.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Meu nome é Carlos e esse é o meu perfil de tecnologia.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Esse post é sobre marketing digital e redes sociais.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Vamos falar sobre um tema incrível e muito poderoso.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Deixa seu like e comenta aqui embaixo o que você achou.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Seja bem-vindo de volta, hoje tem post novo.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Então, gente, hoje o conteúdo vai ser rapidinho.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Produtividade é importante porque ajuda a fazer mais coisas.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Tipo, eu queria falar com vocês sobre uma coisa.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Hoje eu vou mostrar algumas dicas legais pra vocês.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Bom, basicamente, esse é um conteúdo sobre edição.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Salve, salve, família, mais um post pra vocês.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "No post de hoje a gente vai ver um pouco de tudo.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Olá, tudo bem? Espero que sim. Vamos lá.",
+   "origem": "calibrar.py RUINS"
+  },
+  {
+   "conta": "ruim-de-proposito",
+   "grupo": "ruim",
+   "gancho": "Segue o perfil para mais dicas como essa.",
+   "origem": "calibrar.py RUINS"
+  }
+ ]
+}
