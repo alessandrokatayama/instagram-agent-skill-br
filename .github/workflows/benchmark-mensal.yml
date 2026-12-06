@@ -1,0 +1,64 @@
+---
+name: Benchmark mensal
+
+# Roda o calibrar.py uma vez por mês e falha se a AUC dentro da mesma
+# conta cair abaixo de 0,55 — isto é, se a nota do gancho deixar de
+# separar gancho bom de gancho ruim dentro da conta que o escreveu.
+#
+# ATÉ HAVER CORPUS REAL, ESTE WORKFLOW RODA SOBRE O CORPUS-SEMENTE
+# (skills/ig-reel/corpus_semente.json): é um teste do pipeline, não uma
+# medição. Os "bons" da semente são os exemplos das fórmulas de
+# ganchos.json, não Reels que performaram, e nenhuma conta da semente
+# tem ganchos bons e ruins — por isso a AUC dentro da conta sai nula e
+# o passo de verificação avisa e passa sem avaliar. O resultado sobre a
+# semente não é evidência de nada. Para o benchmark valer, monte o
+# acervo real (30 bons + 30 ruins por conta, pelo múltiplo da conta) e
+# aponte o passo de medição para ele com --de-json.
+#
+# Quando houver corpus real, o passo "Verificar a AUC" falha de verdade
+# se auc_dentro_da_conta < 0,55.
+
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    name: AUC do gancho (calibrar.py)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Medir a AUC
+        run: python3 skills/ig-reel/calibrar.py medir --json > benchmark.json
+      - name: Verificar a AUC
+        run: |
+          python3 - <<'EOF'
+          import json
+          import sys
+
+          with open("benchmark.json", encoding="utf-8") as fh:
+              dados = json.load(fh)
+
+          auc = dados.get("auc_dentro_da_conta")
+          if dados.get("corpus_semente"):
+              print("::warning::corpus-semente: teste do pipeline, não medição. "
+                    "O resultado sobre a semente não é evidência.")
+          if auc is None:
+              print("::warning::sem AUC dentro da conta: nenhuma conta tem "
+                    "ganchos bons e ruins (é o caso do corpus-semente). "
+                    "Monte o acervo real para o benchmark valer.")
+              sys.exit(0)
+          print(f"AUC dentro da conta: {auc}")
+          print(f"AUC real x ruim de propósito: {dados.get('auc_real_contra_ruim')}")
+          if auc < 0.55:
+              print(f"::error::AUC dentro da conta ({auc}) abaixo de 0,55: "
+                    "a nota do gancho não está separando bons de ruins.")
+              sys.exit(1)
+          EOF
