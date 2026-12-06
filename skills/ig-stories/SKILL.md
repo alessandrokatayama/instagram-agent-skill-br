@@ -64,8 +64,11 @@ público. Passe para o `/ig-reel` como fórmula #16.
 - **Um rosto ou uma mão no primeiro quadro.** Texto em fundo colorido é pulado,
   e o primeiro quadro decide se o resto é visto.
 - **Uma ideia por quadro.** Ninguém lê parágrafo em story.
-- **Texto no meio.** Em 1080x1920, nada acima de y=250 ou abaixo de y=1600. A
-  linha do perfil fica em cima e a barra de resposta fica embaixo.
+- **Texto no meio.** Em 1080x1920, texto essencial entre y=269 e y=1248,
+  com 65 pixels livres de cada lado. É a mesma área segura do `/ig-reel`:
+  a margem conservadora do Guia de Anúncios da Meta (14% em cima, 35%
+  embaixo, 6% dos lados), ver `SOURCES.md`. A linha do perfil fica em cima
+  e a barra de resposta fica embaixo.
 - **Fale com uma pessoa.** "Você", no singular. Story é a coisa mais parecida
   com DM que não é DM.
 - **Não repostar o próprio post no story sem comentário.** É o quadro mais

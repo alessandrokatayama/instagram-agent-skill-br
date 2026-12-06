@@ -78,19 +78,19 @@ falar as palavras em voz alta.
 | comando | o que faz |
 | --- | --- |
 | `/ig-contas` | Várias contas no mesmo pacote: uma pasta por conta com voz, swipe file, histórico e plano separados, a conta em uso, e a skill de persona de cada uma. |
-| `/ig-reel` | Uma ideia vira Reel. Três ganchos a partir de [26 fórmulas](skills/ig-reel/ganchos.json), com nota, depois o roteiro, o texto de tela e um mapa de batidas cronometrado. |
+| `/ig-reel` | Uma ideia vira Reel. Três ganchos a partir de [26 fórmulas](skills/ig-reel/ganchos.json), com nota, depois o roteiro, o texto de tela e um mapa de batidas cronometrado. O `calibrar.py` mede a nota num acervo brasileiro. |
 | `/ig-viral` | Vai atrás do que está funcionando no seu nicho, ranqueia pelo múltiplo sobre a mediana de cada conta, dá nome à fórmula e escreve o swipe file. |
 | `/ig-legenda` | A legenda, revisada. Mostra os 125 caracteres que o feed exibe antes do toque e confere hashtag, pedido, busca e identificação de publi. |
-| `/ig-carrossel` | Post de arrastar. A capa que ganha o arraste, o texto de cada slide e os arquivos 1080x1350. |
+| `/ig-carrossel` | Post de arrastar. A capa que ganha o arraste, o texto de cada slide e os arquivos 1080x1350, gerados pelo `render.py` a partir do `template.html`. |
 | `/ig-stories` | A sequência de stories do dia, qual figurinha faz o quê, e o funil para o direct ou o WhatsApp que começa com a pessoa se mexendo primeiro. |
-| `/ig-perfil` | Dá nota ao seu perfil numa [rubrica de 12 partes](skills/ig-perfil/rubrica.json) de 0 a 100 e reescreve na ordem do que mais perde ponto. |
-| `/ig-plano` | A semana. O que postar, em qual formato, em que horário de Brasília, as datas comemorativas que importam e as 10 contas para interagir. |
+| `/ig-perfil` | Dá nota ao seu perfil numa [rubrica de 12 partes](skills/ig-perfil/rubrica.json) de 0 a 100, somada pelo `pontuar.py`, e reescreve na ordem do que mais perde ponto. |
+| `/ig-plano` | A semana. O que postar, em qual formato, em que horário de Brasília, as datas comemorativas que importam e as 10 contas para interagir. Exporta para .ics e CSV com o `exportar.py`. |
 | `/ig-humano` | O humanizador. Dois scripts que rodam de verdade. Veja abaixo. |
 | `/ig-comentario` | Comentários nos posts dos outros. Nove tipos, escolhidos pelo que o post realmente é. Nunca "🔥🔥🔥". |
 | `/ig-resposta` | Os comentários do seu post. Separa em palavra-chave / cliente / conteúdo / pergunta / apoio / ruído e responde nessa ordem. |
 | `/ig-dm` | A entrega da palavra-chave, a primeira mensagem, a proposta de collab ou de publi, e os dois follow-ups. Dois. |
 | `/ig-reaproveitar` | Um vídeo, podcast, live ou newsletter vira uma semana de reels e carrosséis que se sustentam sozinhos. |
-| `/ig-auditoria` | Análise do que você já postou. Ranqueia por múltiplo e envios por alcance, não por views. |
+| `/ig-auditoria` | Análise do que você já postou. Ranqueia por múltiplo e envios por alcance, não por views. Importa o CSV/TSV do Meta Business Suite com o `importar.py`. |
 
 ## Várias contas de Instagram
 
@@ -245,9 +245,23 @@ Aceita cabeçalho em português e números como o Instagram mostra ("48 mil",
 ```
 SWIPE FILE  ·  4 reels  ·  4 contas  ·  base: mediana da conta
 ==============================================================================
-    80.0x  nota  81  #3  Ninguém Te Conta         @confeitaria_ana      96.000
-    13.7x  nota  63  #1  Confissão de Custo       @doces_bia            41.000
-     1.3x  nota   0  -   sem fórmula              @chef_rui            240.000
+    80.0x  nota  86  #3  Ninguém Te Conta         @confeitaria_ana      96.000
+           "Ninguém te conta que as 20 primeiras propostas são pra perder."
+    15.0x  nota  51  #9  Rouba Isso               @bolo_da_nina         12.000
+           "Rouba esse roteiro de três linhas."
+    13.7x  nota  51  -   sem fórmula              @doces_bia            41.000
+           "Eu cobrava quatro horas por semana só de formatação. Por dois anos."
+     1.2x  nota   5  -   sem fórmula              @chef_rui            240.000
+           "Oi gente, tudo bem? Hoje eu vou falar sobre confeitaria."
+------------------------------------------------------------------------------
+O QUE ESTÁ FUNCIONANDO NESTE LOTE
+  terço de cima:         Ninguém Te Conta x1
+  nota mediana:          cima 86  x  baixo 5
+  tamanho mediano:       cima 11 palavras  x  baixo 10 palavras
+  sem fórmula:           2 de 4. Leia esses na mão: é ali que se esconde a fórmula que você ainda não tem.
+
+  Lote coletado na mão é evidência, não prova. Doze reels não mostram nada;
+  quarenta em seis contas mostram alguma coisa. Colete mais antes de acreditar.
 ```
 
 As contas acima são exemplos inventados para mostrar a saída.
@@ -300,9 +314,13 @@ senha e nunca entra no seu lugar.
 avaliador em 74 ganchos reais em inglês: ele separa bem gancho real de gancho
 ruim de propósito (AUC 0,83), mas quase não separa o acerto do erro de um mesmo
 criador (AUC 0,56, onde 0,50 é cara ou coroa). Esta adaptação ainda não foi
-medida num acervo brasileiro. Use para matar gancho obviamente fraco antes de
-gravar, e confie no seu gráfico de retenção para o resto. Se você medir num
-acervo brasileiro, eu quero saber o resultado.
+medida num acervo brasileiro. O `calibrar.py` do `/ig-reel` existe para
+medir — monte o acervo (30 ganchos bons e 30 ruins, rotulados pelo múltiplo
+da conta) e rode `calibrar.py medir --tsv meus_ganchos.tsv`. Até lá, use a
+nota para matar gancho obviamente fraco antes de gravar, e confie no seu
+gráfico de retenção para o resto. O `corpus_semente.json` que vem no pacote
+é só um teste do pipeline, não uma medição. Se você medir num acervo
+brasileiro, eu quero saber o resultado.
 
 **Os cinco critérios do detector são heurísticas locais, não APIs de
 detector.** Não são GPTZero, Originality, Copyleaks, Winston ou Turnitin, não
@@ -325,13 +343,14 @@ para publi, sorteio e dados pessoais, na dúvida, consulte um advogado.
 
 ## Testes
 
-São mais de 200 testes automáticos, que rodam no GitHub a cada envio, em
-Linux, Windows e macOS e em várias versões do Python. Eles conferem os sete
-scripts (nota do gancho, mapa de batidas, revisão de legenda, humanizador,
-detector, swipe file e contas), os arquivos de dados (as 26 fórmulas, o léxico
-e a rubrica) e a coerência do pacote: toda skill segue a regra de contas, todo
-script ou comando que uma skill cita existe, e nenhum nome do pacote original
-ficou para trás.
+São 250 testes automáticos, que rodam no GitHub a cada envio, em
+Linux, Windows e macOS e em várias versões do Python. Eles conferem os doze
+scripts (nota do gancho, mapa de batidas, calibragem do gancho, revisão de
+legenda, humanizador, detector, swipe file, contas, pontuação do perfil,
+importação de insights, renderização de carrossel e exportação do plano),
+os arquivos de dados (as 26 fórmulas, o léxico e a rubrica) e a coerência
+do pacote: toda skill segue a regra de contas, todo script ou comando que
+uma skill cita existe, e nenhum nome do pacote original ficou para trás.
 
 Alguns exemplos do que é verificado:
 
@@ -369,16 +388,26 @@ skills/ig-reel/ganchos.json         26 fórmulas: modelo, exemplo, versão de te
                                     para que serve, como estraga e uma regex
 skills/ig-reel/gancho.py            o painel de cinco critérios do gancho
 skills/ig-reel/batidas.py           roteiro para mapa de batidas cronometrado
+skills/ig-reel/calibrar.py          mede a nota do gancho num acervo brasileiro
+skills/ig-reel/corpus_semente.json  corpus-semente para testar o calibrar.py (não é medição)
 skills/ig-legenda/legenda.py        a prévia do corte e a revisão da legenda
 skills/ig-humano/cliches.json       o léxico: ~190 termos, 18 classes invisíveis, 16 vícios
 skills/ig-humano/humanizar.py       as três passadas de limpeza
 skills/ig-humano/detectar.py        o painel de cinco critérios
 skills/ig-viral/swipe.py            ranking por múltiplo e classificação por fórmula
 skills/ig-perfil/rubrica.json       a nota de 100 pontos do perfil
+skills/ig-perfil/pontuar.py         soma a nota do perfil pela rubrica
+skills/ig-auditoria/importar.py     importa insights do Meta Business Suite
+skills/ig-carrossel/render.py       gera os slides a partir do template.html
+skills/ig-carrossel/template.html   template 1080x1350 do carrossel
+skills/ig-plano/exportar.py         exporta o plano semanal para .ics e CSV
 skills/ig-contas/contas.py          cria, lista e troca as contas
 skills/ig-contas/voz.md             modelo do perfil de voz, copiado para cada conta
 tests/                              os testes automáticos
 .github/workflows/testes.yml        roda os testes no GitHub a cada envio
+SOURCES.md                          fontes e datas de verificação das regras de plataforma e lei
+CHANGELOG.md                        o que mudou em cada versão
+docs/politica-fork.md               como o núcleo compartilhado com o pacote de YouTube é sincronizado
 ```
 
 ## Perguntas frequentes

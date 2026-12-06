@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>{{TITULO}}</title>
+<style>
+  /* Template de carrossel do /ig-carrossel: 1080x1350 (4:5), um slide por
+     <section>. Texto da capa bem no meio, longe dos 120 pixels de cada borda,
+     porque a grade do perfil corta num retângulo em pé. Fonte mínima 32px:
+     o slide é lido num celular a um terço do tamanho real. Uma cor de
+     destaque só (--destaque); troque o valor para a cor da conta.
+     Para gerar os arquivos, rode render.py. Para imprimir, Chrome headless:
+     chrome --headless --print-to-pdf=carrossel.pdf --no-pdf-header-footer template.html
+     (uma página por slide, page-break-after: always). */
+  :root { --destaque: #111111; --fundo: #ffffff; --texto: #111111; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; background: #eee; color: var(--texto); }
+  section.slide {
+    width: 1080px; height: 1350px; background: var(--fundo);
+    page-break-after: always; position: relative; overflow: hidden;
+    padding: 150px 120px 150px 120px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  section.slide:last-child { page-break-after: auto; }
+  .numero { position: absolute; top: 60px; right: 120px; font-size: 32px; color: #888; }
+  .arroba { position: absolute; bottom: 60px; left: 120px; font-size: 32px; color: #888; }
+  h1 { font-size: 96px; line-height: 1.05; text-transform: uppercase; }
+  h2 { font-size: 64px; line-height: 1.15; }
+  p { font-size: 40px; line-height: 1.4; margin-top: 32px; }
+  .promessa { font-size: 40px; margin-top: 32px; color: #444; }
+  .destaque { color: var(--destaque); }
+  ul { list-style: none; margin-top: 32px; }
+  ul li { font-size: 40px; line-height: 1.4; margin-top: 24px; }
+  ul li::before { content: "— "; }
+  section.capa { background: var(--destaque); color: #fff; }
+  section.capa .promessa { color: #ddd; }
+  section.capa .numero, section.capa .arroba { color: #bbb; }
+  section.cta { text-align: center; }
+  section.cta h2 { font-size: 72px; }
+</style>
+</head>
+<body>
+<!--SLIDES-->
+</body>
+</html>

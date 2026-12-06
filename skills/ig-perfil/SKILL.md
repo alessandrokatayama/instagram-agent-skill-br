@@ -37,8 +37,20 @@ Não entre no Instagram no lugar dele.
 ## Dê a nota
 
 Leia `rubrica.json` nesta pasta. Doze itens, 100 pontos, cada um com o que é
-nota máxima e como costuma falhar. Pontue todos, mostre a tabela, dê o total.
-Seja honesto. A maioria dos perfis fica entre 30 e 49 na primeira avaliação, e
+nota máxima e como costuma falhar. Dê a nota de cada item com honestidade e
+passe as notas pelo `pontuar.py`, que soma e mostra a tabela — a nota não é
+calculada no olho:
+
+```bash
+python3 pontuar.py exemplo_avaliacao.json
+python3 pontuar.py exemplo_avaliacao.json --json
+python3 pontuar.py --modelo            # imprime um modelo vazio para preencher
+```
+
+O `pontuar.py` recusa avaliação incompleta, nota acima do peso do item e
+item que não está na rubrica. O exemplo preenchido em
+`exemplo_avaliacao.json` soma 38/100. Mostre a tabela e dê o total. Seja
+honesto. A maioria dos perfis fica entre 30 e 49 na primeira avaliação, e
 nota generosa não serve para nada.
 
 ```
