@@ -134,5 +134,14 @@ dia; e nenhuma conta vira cópia de outra. Cada plano vai para o `plano.md` da
 sua conta.
 
 Grave o plano em `{pasta da conta}/plano.md` para as outras skills
-lerem. Nada é agendado nem postado em lugar nenhum. É um plano e o usuário
-executa.
+lerem. Para levar a semana para o calendário, exporte o plano em JSON (com
+`data`, `hora`, `formato`, `tipo`, `titulo` e `gancho` por item — um exemplo
+está em `exemplo_plano.json`) com o `exportar.py`:
+
+```bash
+python3 exportar.py exemplo_plano.json --ics plano.ics --csv plano.csv
+```
+
+O .ics usa o horário de Brasília (America/Sao_Paulo) e é para importar no
+calendário do usuário. Nada é agendado nem postado em lugar nenhum. É um
+plano e o usuário executa.

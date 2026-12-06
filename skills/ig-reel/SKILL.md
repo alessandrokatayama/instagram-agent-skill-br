@@ -23,14 +23,35 @@ trabalho de outra.
 
 Transforma uma ideia crua num Reel que alguém assiste até o fim.
 
-Duas ferramentas ficam nesta pasta e as duas rodam de verdade. Use as duas. Não
-avalie o gancho no olho e não chute a duração.
+Três ferramentas ficam nesta pasta e as três rodam de verdade. Use as três.
+Não avalie o gancho no olho e não chute a duração.
 
 ```bash
 python3 gancho.py ganchos.txt                 # ranqueia as opções de gancho
 python3 gancho.py --gancho "uma frase"        # avalia uma só
 python3 batidas.py roteiro.txt --alvo 30      # mapa de batidas antes de gravar
 ```
+
+## Medir a nota antes de acreditar nela
+
+A nota do `gancho.py` ainda não foi medida num acervo brasileiro. O
+`calibrar.py` desta pasta mede: ele dá nota aos ganchos de um acervo montado
+por você e calcula a AUC — a chance de um gancho bom tirar nota maior que um
+ruim, onde 0,50 é cara ou coroa. O acervo é um TSV com `conta`, `grupo`
+(bom/ruim) e `gancho`; monte com os Reels da conta, rotulados pelo múltiplo
+sobre a mediana (ver `/ig-auditoria`), 30 bons e 30 ruins. Sem argumento,
+ele roda no `corpus_semente.json`, que é só um teste do pipeline — os
+"bons" de lá são os exemplos das fórmulas, não Reels que performaram, então
+nenhum AUC dele é medição.
+
+```bash
+python3 calibrar.py medir                                  # corpus-semente, teste do pipeline
+python3 calibrar.py medir --tsv meus_ganchos.tsv           # acervo real
+```
+
+Para gravar as faixas sugeridas, rode com `--gravar` e `--saida-faixas`.
+O `--gravar` recusa o corpus-semente e exige 60 ganchos ou mais: com menos,
+as faixas mudariam por ruído.
 
 ## Antes de escrever
 
@@ -63,8 +84,11 @@ Um Reel é decidido nos dois primeiros segundos e mantido nos cinco seguintes.
 ÚLTIMA FRASE  O LOOP      repita uma palavra do gancho pra o replay emendar.
 ```
 
-Duração: 15 a 45 segundos é a faixa que funciona. Reels vão até 3 minutos e
-quase ninguém deveria usar. Abaixo de 7 segundos só a contagem de loop sobe.
+Duração: 15 a 45 segundos é a faixa que funciona. Três minutos é o limite
+para o Reel continuar sendo recomendado para quem não segue a conta; o
+aplicativo aceita gravar vídeos mais longos, mas acima de 3 minutos ele não
+recomenda para novos públicos. Quase ninguém deveria usar. Abaixo de 7
+segundos só a contagem de loop sobe.
 
 ## O ciclo
 
@@ -113,10 +137,13 @@ Escreva separado, sempre. Ele é lido antes de ser ouvido.
 - **Seis palavras ou menos por cartela.** Está sendo lido à distância do braço
   por alguém que ainda não está ouvindo.
 - **A cartela do gancho aparece no quadro 1**, não depois de um silêncio.
-- **Fique dentro da área segura.** Num quadro de 1080x1920, nada acima de
-  y=230 ou abaixo de y=1440, e deixe livres os 230 pixels da direita. A
-  interface fica por cima de tudo que está fora disso: legenda, botões e faixa
-  do áudio.
+- **Fique dentro da área segura.** Num quadro de 1080x1920, texto
+  essencial entre y=269 e y=1248, com 65 pixels livres de cada lado, e
+  deixe livres os 130 pixels da direita na metade de baixo, onde ficam os
+  botões de ação. É a margem conservadora do Guia de Anúncios da Meta (14%
+  em cima, 35% embaixo, 6% dos lados) e vale igual para Reels e Stories —
+  ver `SOURCES.md`. A interface fica por cima de tudo que está fora disso:
+  legenda, botões e faixa do áudio.
 - **Nunca ponha o gancho onde fica a legenda.** É a parte de baixo do quadro, e
   ela fica coberta.
 - **Legenda queimada no corpo do vídeo.** A maioria assiste sem som primeiro.
