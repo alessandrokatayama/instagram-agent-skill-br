@@ -96,9 +96,48 @@ def test_gancho_concreto_vence_gancho_vago():
 
 
 def test_reais_e_mil_contam_como_concreto():
-    for frase in ("Faturei R$ 18.000 em março.", "Faturei dezoito mil em março.", "Faturei 18 mil em março."):
+    # 2 marcadores -> 85; 3 marcadores -> 93 (retornos decrescentes, P1).
+    for frase, esperado in (("Faturei R$ 18.000 em março.", 85),
+                            ("Faturei dezoito mil em março.", 85),
+                            ("Faturei 18 mil em março.", 93)):
         score, detalhe = gancho.check_specificity(frase)
-        assert score >= 75, (frase, detalhe)
+        assert score == esperado, (frase, detalhe)
+
+
+@pytest.mark.parametrize("frase,esperado", [
+    ("Algumas coisas sobre contratos que podem ajudar bastante.", 15.0),  # 0 marcadores
+    ("São 30 motivos.", 70),                                              # 1 marcador
+    ("Perdi 30 reais ontem.", 85),                                         # 2 marcadores
+    ("Perdi R$ 18.000 e cinco contratos com Maria.", 93),                  # 3 marcadores
+    ("Perdi R$ 18.000 e cinco contratos com Maria em 2024.", 100.0),      # 4+ marcadores, teto
+])
+def test_especificidade_tem_retornos_decrescentes(frase, esperado):
+    """Antes era 45 + hits*30 e saturava com 2 marcadores; agora o 1º vale
+    +25 (70), o 2º +15 (85) e cada um depois +8, com teto em 100."""
+    assert gancho.check_specificity(frase)[0] == esperado
+
+
+@pytest.mark.parametrize("frase", [
+    "Não sei, mas já vi isso antes.",          # não, mas, já, antes
+    "Ainda não tem nada, sem primeira chance.",  # ainda, não, nada, sem, primeira
+    "Zero motivos para continuar.",            # zero
+])
+def test_termos_genericos_nao_contam_como_tensao(frase):
+    """Os termos genéricos removidos de STAKES (P1) não podem, sozinhos,
+    tirar EM JOGO de 20. 'zero' é concreto (vai para CONCRETO), não tensão."""
+    assert gancho.check_stakes(frase)[0] == 20.0, frase
+
+
+def test_zero_conta_como_concreto_e_nao_como_tensao():
+    assert gancho.check_specificity("Zero motivos para continuar.")[0] == 70
+    assert gancho.check_stakes("Zero motivos para continuar.")[0] == 20.0
+
+
+def test_nao_continua_como_imperativo_de_abertura():
+    """'não' saiu de STAKES mas fica em IMPERATIVES: abrir com 'não...'
+    ainda vale como direção."""
+    assert "não" not in gancho.STAKES and "não" in gancho.IMPERATIVES
+    assert gancho.check_address("Não passe esse vídeo.")[0] == 90.0
 
 
 def test_inicio_de_frase_nao_conta_como_nome_proprio():

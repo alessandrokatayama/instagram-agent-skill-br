@@ -107,6 +107,26 @@ def test_cli_arquivo_de_saida_e_relatorio(arquivo, tmp_path):
     assert "RELATÓRIO DO HUMANIZADOR" in r.stderr
 
 
+def test_saida_existente_vira_backup(arquivo, tmp_path):
+    saida = tmp_path / "limpo.txt"
+    saida.write_text("texto antigo\n", encoding="utf-8")
+    r = rodar("ig-humano/humanizar.py", arquivo(TEXTO_MAQUINA), "-o", saida)
+    assert r.returncode == 0, r.stderr
+    backups = list(tmp_path.glob("limpo.txt.*.bak"))
+    assert len(backups) == 1 and re.fullmatch(r"limpo\.txt\.\d{8}-\d{6}\.bak", backups[0].name)
+    assert backups[0].read_text(encoding="utf-8") == "texto antigo\n"
+    assert "backup do arquivo anterior em" in r.stderr
+    assert "Para de rolar" not in saida.read_text(encoding="utf-8")
+
+
+def test_sem_backup_sobrescreve_sem_guardar(arquivo, tmp_path):
+    saida = tmp_path / "limpo.txt"
+    saida.write_text("texto antigo\n", encoding="utf-8")
+    r = rodar("ig-humano/humanizar.py", arquivo(TEXTO_MAQUINA), "-o", saida, "--sem-backup")
+    assert r.returncode == 0, r.stderr
+    assert list(tmp_path.glob("limpo.txt.*.bak")) == []
+
+
 # ---------- detectar.py ----------
 
 def test_texto_humano_passa():
