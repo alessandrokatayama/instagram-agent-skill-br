@@ -30,7 +30,7 @@ python3 detectar.py rascunho.txt                    # dá nota em cinco critéri
 python3 detectar.py antes.txt depois.txt            # prova a diferença
 ```
 
-As duas leem `cliches.json`: cerca de 190 palavras e expressões com
+As duas leem `cliches.json`: 192 palavras e expressões com
 substituição simples, 18 classes de caractere invisível, 11 trocas
 tipográficas e 16 vícios de estrutura. Tem três blocos que só existem em
 português: **tradução literal** ("não durma nisso", "no final do dia",
@@ -129,7 +129,9 @@ avisar que é IA. Esconder a origem do conteúdo não é o objetivo desta skill.
 
 ## Ordem das operações
 
-1. `humanizar.py rascunho.txt -o limpo.txt --relatorio`
+1. `humanizar.py rascunho.txt -o limpo.txt --relatorio` (se `limpo.txt` já
+   existir, o anterior vira backup `limpo.txt.AAAAMMDD-HHMMSS.bak`, a menos
+   que se passe `--sem-backup`)
 2. Leia os vícios apontados. Reescreva essas linhas você mesmo, e releia o que
    ficou depois das deleções.
 3. `detectar.py rascunho.txt limpo.txt` para mostrar o antes e o depois.
