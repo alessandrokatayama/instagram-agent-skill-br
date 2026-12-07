@@ -80,7 +80,7 @@ Antes de ler ou gravar qualquer arquivo de conta:
 
 ## O bloco "Qual conta" (referência canônica)
 
-A regra acima aparece resumida no começo das outras 13 skills, na seção
+A regra acima aparece resumida no começo das outras 15 skills, na seção
 `## Qual conta`: o cabeçalho e o primeiro parágrafo (9 linhas) são o mesmo
 texto em todas elas. O texto canônico desse bloco é o de
 `skills/ig-reel/SKILL.md` — é ele que as demais copiam, byte a byte. O resto

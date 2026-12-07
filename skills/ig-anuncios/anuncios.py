@@ -74,25 +74,48 @@ def normalizar(s):
     return re.sub(r"[^a-z0-9]+", "_", s).strip("_")
 
 
+def _separadores(v, mult):
+    """Decide qual é o separador decimal e devolve o número como texto com ponto.
+
+    Regras, na ordem:
+    - com vírgula e ponto: o que vier por último é o decimal
+      ("1.234,56" brasileiro e "1,234.56" inglês dão 1234.56);
+    - só vírgula: "1,234" e "12,500,000" (grupos de 3, sem zero à esquerda,
+      sem sufixo) são milhar inglês; o resto ("0,45", "18,2", "1,2 mi") é
+      decimal brasileiro;
+    - só ponto: "1.234" e "1.500.000" (grupos de 3, sem sufixo) são milhar
+      brasileiro; o resto ("0.45", "1.5k") é decimal.
+    O caso ambíguo "1.500" fica como milhar, que é o formato do Meta em
+    português. Um export em inglês sempre traz vírgula de milhar.
+    """
+    if "," in v and "." in v:
+        if v.rfind(",") > v.rfind("."):
+            return v.replace(".", "").replace(",", ".")
+        return v.replace(",", "")
+    if "," in v:
+        if mult == 1 and re.fullmatch(r"[1-9]\d{0,2}(,\d{3})+", v):
+            return v.replace(",", "")
+        return v.replace(",", ".")
+    if "." in v and mult == 1 and re.fullmatch(r"\d{1,3}(\.\d{3})+", v):
+        return v.replace(".", "")
+    return v
+
+
 def to_num(value):
-    """Número como o Meta mostra: 'R$ 18.000', '48 mil', '1,2 mi', '0,45'."""
+    """Número como o Meta mostra, em português ou inglês: 'R$ 18.000',
+    '1.234,56', '1,234.56', '48 mil', '1,2 mi', '0,45'."""
     if isinstance(value, (int, float)):
         return float(value)
-    v = (value or "").strip().lower().replace(" ", "")
+    v = (value or "").strip().lower().replace(" ", "").replace("\u00a0", "")
     if not v:
         return None
-    v = v.replace("r$", "")
+    v = v.replace("us$", "").replace("r$", "").replace("$", "")
     mult = 1
     for suf, m in (("mil", 1000), ("mi", 1_000_000), ("k", 1000), ("m", 1_000_000)):
         if v.endswith(suf):
             mult, v = m, v[: -len(suf)]
             break
-    if "," in v and "." in v:
-        v = v.replace(".", "").replace(",", ".")
-    elif "," in v:
-        v = v.replace(",", ".")
-    elif re.fullmatch(r"\d{1,3}(\.\d{3})+", v):
-        v = v.replace(".", "")
+    v = _separadores(v, mult)
     try:
         return float(v) * mult
     except ValueError:
@@ -290,7 +313,7 @@ def ler_insights_graph(conta_anuncios=None, token=None, campos=None):
                         "clicks", "actions")
     url = (f"{GRAPH_BASE}/{conta_anuncios}/insights"
            f"?fields={','.join(campos)}&access_token={token}")
-    requisicao = urllib.request.Request(url, headers={"User-Agent": "instagram-agent-br/1.3.0"})
+    requisicao = urllib.request.Request(url, headers={"User-Agent": "instagram-agent-br/1.3.1"})
     try:
         with urllib.request.urlopen(requisicao, timeout=30) as resp:
             return json.loads(resp.read().decode("utf-8"))

@@ -81,9 +81,34 @@ def escapar_ics(texto):
                  .replace("\n", "\\n"))
 
 
+# O RFC 5545 exige um VTIMEZONE para todo TZID usado nos eventos. Sem ele,
+# Outlook e Apple Calendar podem ler o horário como UTC ou como o fuso do
+# aparelho. São Paulo é UTC-3 fixo desde 2019 (sem horário de verão), então
+# basta um bloco STANDARD.
+VTIMEZONE = ["BEGIN:VTIMEZONE", f"TZID:{FUSO}", "X-LIC-LOCATION:" + FUSO,
+             "BEGIN:STANDARD", "DTSTART:19700101T000000",
+             "TZOFFSETFROM:-0300", "TZOFFSETTO:-0300", "TZNAME:-03",
+             "END:STANDARD", "END:VTIMEZONE"]
+
+
+def dobrar(linha):
+    """Quebra linhas acima de 75 bytes, como manda o RFC 5545 (seção 3.1):
+    a continuação começa com um espaço. Não corta caractere UTF-8 no meio."""
+    partes, atual = [], b""
+    for ch in linha:
+        cb = ch.encode("utf-8")
+        limite = 75 if not partes else 74          # a continuação leva o espaço
+        if len(atual) + len(cb) > limite:
+            partes.append(atual.decode("utf-8"))
+            atual = b""
+        atual += cb
+    partes.append(atual.decode("utf-8"))
+    return "\r\n ".join(partes)
+
+
 def para_ics(dados, itens):
     linhas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//instagram-agent-br//ig-plano//PT-BR",
-               "CALSCALE:GREGORIAN", "METHOD:PUBLISH"]
+               "CALSCALE:GREGORIAN", "METHOD:PUBLISH"] + VTIMEZONE
     for it in itens:
         if not it["dia"]:
             continue
@@ -101,7 +126,7 @@ def para_ics(dados, itens):
                     f"DESCRIPTION:{escapar_ics(desc)}",
                     "END:VEVENT"]
     linhas.append("END:VCALENDAR")
-    return "\r\n".join(linhas) + "\r\n"
+    return "\r\n".join(dobrar(l) for l in linhas) + "\r\n"
 
 
 def para_csv(itens):

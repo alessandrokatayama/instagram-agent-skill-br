@@ -1,13 +1,39 @@
 # CHANGELOG — instagram-agent-skill-br
 
+## 1.3.1 — 7 de dezembro de 2026
+
+Correções da validação de 07/12/2026. Testes em `tests/test_correcoes_131.py`.
+
+### Corrigido
+
+- `anuncios.py` e `importar.py`: números em formato inglês ("1,234.56",
+  "1,234", "12,500,000") eram lidos mil vezes menores, o que errava CPM,
+  CPC, custo por resultado e views de exports do Meta em inglês, sem aviso.
+  Agora o separador decimal é o último que aparece; vírgula seguida de
+  grupos de três dígitos, sem sufixo, é milhar. O formato brasileiro
+  continua igual.
+- `exportar.py`: o `.ics` usava `TZID=America/Sao_Paulo` sem o bloco
+  `VTIMEZONE` que o RFC 5545 exige, e Outlook ou Apple Calendar podiam pôr
+  o post no horário errado. Também passa a quebrar linhas acima de 75
+  bytes, sem cortar caractere acentuado no meio.
+- Nove scripts tinham perdido a permissão de execução na 1.3.0; os 13
+  voltam a ser executáveis (`./script.py` funciona de novo).
+- `importar.py`: taxas por alcance e múltiplo com vírgula decimal, como o
+  resto do pacote; a coluna "Seguidores" (e "Follows") do export por post
+  passa a contar como seguidores ganhos.
+- Textos: `marketplace.json` ainda dizia "Catorze skills" (são dezesseis);
+  `ig-contas` dizia "outras 13 skills" (são 15); a entrada do `install.sh`
+  neste CHANGELOG dizia que ele instala as skills, mas ele só confere.
+
 ## 1.3.0 — lançado em 6 de dezembro de 2026
 
 Correções P1 e P2 da análise crítica de 06/12/2026. Tag `v1.3.0` publicada em 6 de dezembro de 2026.
 
 ### Adicionado (P1)
 
-- `install.sh`: instala as skills preservando o layout, roda os testes após
-  instalar e avisa se um script estiver ausente.
+- `install.sh`: confere a instalação (Python 3.10 ou mais novo, layout
+  intacto e todos os scripts citados presentes) e roda os testes. Não copia
+  as skills: isso continua sendo o `cp -r` do README.
 - `pyproject.toml`: declara `requires-python >= 3.10` e o pytest como
   dependência de desenvolvimento; o CI verifica o piso de Python.
 - `tests/test_dados.py`: valida `rubrica.json`, a contagem do léxico e os
