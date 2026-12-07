@@ -17,7 +17,8 @@ em branco e o script avisa.
     interacoes:   interacoes, interações, interactions
     salvamentos:  salvamentos, saves, salvos
     compartilhamentos: compartilhamentos, shares, envios
-    seguidores_ganhos: seguidores_ganhos, novos_seguidores, followers_gained
+    seguidores_ganhos: seguidores_ganhos, novos_seguidores, followers_gained,
+                       seguidores, seguimentos, follows
     retencao_3s:  retencao_3s, retencao_3, retencao, retention_3s (em % ou fração)
     tempo_medio:  tempo_medio, avg_watch_time
     formato:      formato, format, tipo
@@ -47,7 +48,10 @@ SINONIMOS = {
     "interacoes": ("interacoes", "interactions"),
     "salvamentos": ("salvamentos", "saves", "salvos"),
     "compartilhamentos": ("compartilhamentos", "shares", "envios"),
-    "seguidores_ganhos": ("seguidores_ganhos", "novos_seguidores", "followers_gained"),
+    # No export por post do Meta Business Suite, "Seguidores" é quantos a conta
+    # ganhou com aquele post (em inglês, "Follows").
+    "seguidores_ganhos": ("seguidores_ganhos", "novos_seguidores", "followers_gained",
+                          "seguidores", "seguimentos", "follows"),
     "retencao_3s": ("retencao_3s", "retencao_3", "retencao", "retention_3s"),
     "tempo_medio": ("tempo_medio", "avg_watch_time"),
     "formato": ("formato", "format", "tipo"),
@@ -61,9 +65,37 @@ def normalizar(s):
     return re.sub(r"[^a-z0-9]+", "_", s).strip("_")
 
 
+def _separadores(v, mult):
+    """Decide qual é o separador decimal e devolve o número como texto com ponto.
+
+    Regras, na ordem:
+    - com vírgula e ponto: o que vier por último é o decimal
+      ("1.234,56" brasileiro e "1,234.56" inglês dão 1234.56);
+    - só vírgula: "1,234" e "12,500,000" (grupos de 3, sem zero à esquerda,
+      sem sufixo) são milhar inglês; o resto ("0,45", "18,2", "1,2 mi") é
+      decimal brasileiro;
+    - só ponto: "1.234" e "1.500.000" (grupos de 3, sem sufixo) são milhar
+      brasileiro; o resto ("0.45", "1.5k") é decimal.
+    O caso ambíguo "1.500" fica como milhar, que é o formato do Meta em
+    português. Um export em inglês sempre traz vírgula de milhar.
+    """
+    if "," in v and "." in v:
+        if v.rfind(",") > v.rfind("."):
+            return v.replace(".", "").replace(",", ".")
+        return v.replace(",", "")
+    if "," in v:
+        if mult == 1 and re.fullmatch(r"[1-9]\d{0,2}(,\d{3})+", v):
+            return v.replace(",", "")
+        return v.replace(",", ".")
+    if "." in v and mult == 1 and re.fullmatch(r"\d{1,3}(\.\d{3})+", v):
+        return v.replace(".", "")
+    return v
+
+
 def to_num(value):
-    """Número como o Instagram mostra: '4.100', '48 mil', '1,2 mi', '62%'."""
-    v = (value or "").strip().lower().replace(" ", "")
+    """Número como o Instagram mostra, em português ou inglês: '4.100',
+    '1,234', '48 mil', '1,2 mi', '62%'."""
+    v = (value or "").strip().lower().replace(" ", "").replace("\u00a0", "")
     if not v:
         return None
     if v.endswith("%"):
@@ -76,17 +108,13 @@ def to_num(value):
         mult, v = 1000, re.sub(r"(mil|k)$", "", v)
     elif v.endswith(("mi", "m")):
         mult, v = 1_000_000, re.sub(r"(mi|m)$", "", v)
-    if mult > 1 and re.fullmatch(r"\d+[.,]\d{1,2}", v):
-        return float(v.replace(",", ".")) * mult
-    digitos = re.sub(r"[^\d]", "", v)
-    if not digitos:
+    v = re.sub(r"[^\d.,]", "", v)
+    if not re.search(r"\d", v):
         return None
-    if "," in v and "." not in v:                      # "18,2" sem sufixo é decimal
-        try:
-            return float(v.replace(",", "."))
-        except ValueError:
-            pass
-    return float(digitos) * mult
+    try:
+        return float(_separadores(v, mult)) * mult
+    except ValueError:
+        return None
 
 
 def mapear_colunas(cabecalho):
@@ -158,14 +186,20 @@ def br(n):
     return f"{int(n):,}".replace(",", ".")
 
 
+def taxa(n):
+    """Taxa por alcance com vírgula decimal, como o resto do pacote."""
+    return "-" if n is None else f"{n:.4f}".replace(".", ",")
+
+
 def render(a, faltando, out=sys.stdout):
     print(f"\n  AUDITORIA  ·  {a['posts']} posts  ·  mediana de {br(a['mediana_views'])} views\n", file=out)
     print("  POR MÚLTIPLO (views / mediana da conta)", file=out)
     for p in a["ranqueados"]:
         nome = (p.get("post") or "(sem título)")[:44]
-        print(f"  {p['multiplo']:>6.1f}x  {br(p['views']):>10} views  "
-              f"envios/alcance {p['envios_por_alcance'] if p['envios_por_alcance'] is not None else '-':>6}  "
-              f"seg/alcance {p['seguidores_por_alcance'] if p['seguidores_por_alcance'] is not None else '-':>6}  {nome}",
+        mult = f"{p['multiplo']:.1f}".replace(".", ",") if p["multiplo"] is not None else "-"
+        print(f"  {mult:>6}x  {br(p['views']):>10} views  "
+              f"envios/alcance {taxa(p['envios_por_alcance']):>6}  "
+              f"seg/alcance {taxa(p['seguidores_por_alcance']):>6}  {nome}",
               file=out)
     if faltando:
         print("\n  Sem coluna para: " + ", ".join(faltando) +

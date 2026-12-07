@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "instagram-agent-br",
-      "description": "Catorze skills de Claude para cuidar de uma ou várias contas de Instagram em português do Brasil, com nota de gancho, pesquisa de nicho, revisão de legenda e um humanizador.",
+      "description": "Dezesseis skills de Claude para cuidar de uma ou várias contas de Instagram em português do Brasil, com nota de gancho, pesquisa de nicho, revisão de legenda, anúncios, gestão de crise e um humanizador.",
       "source": "./",
       "category": "productivity",
       "homepage": "https://github.com/alessandrokatayama/instagram-agent-skill-br"
