@@ -1,11 +1,10 @@
 # CHANGELOG — instagram-agent-skill-br
 
-## 1.4.0 — não lançado
+## 1.4.0 — lançado em 7 de dezembro de 2026
 
 Paridade com o youtube-agent-skill-br 1.8.0/1.8.1: comando único, caçador
-de pautas, painel, instaladores e rotina semanal. Tag `v1.4.0` a criar
-depois do merge do PR — não criar a tag antes, para a versão publicada
-ser a que passou nos testes da branch.
+de pautas, painel, instaladores e rotina semanal. Tag `v1.4.0` publicada
+em 7 de dezembro de 2026.
 
 ### Adicionado
 
