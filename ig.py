@@ -312,7 +312,7 @@ def rotina(args):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    if not argv or argv[0] in ("ajuda", "-h", "--help", "help"):
+    if not argv or argv[0] in ("ajuda", "--ajuda", "-h", "--help", "help"):
         return ajuda()
     cmd, resto = argv[0].lower(), argv[1:]
     cmd = APELIDOS.get(cmd, cmd)

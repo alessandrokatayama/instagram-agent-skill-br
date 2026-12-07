@@ -41,7 +41,7 @@ ser a que passou nos testes da branch.
 - `verificar.py`: confere Python >= 3.10, pytest, pasta das contas,
   conta ativa, GitHub e o comando `ig` no PATH; diz se o `IG_GRAPH_TOKEN`
   está configurado, sem nunca imprimir o valor.
-- Testes passam de 351 para 408 no total desta versão.
+- Testes passam de 351 para 409 no total desta versão.
 
 ### Corrigido
 

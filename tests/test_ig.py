@@ -68,6 +68,12 @@ def test_sem_argumento_mostra_a_ajuda():
     assert "ig pautas" in rodar_raiz("ig.py").stdout
 
 
+def test_ajuda_com_dois_tracos_tambem_funciona():
+    r = rodar_raiz("ig.py", "--ajuda")
+    assert r.returncode == 0
+    assert "ig pautas" in r.stdout
+
+
 def test_verbo_desconhecido_e_erro():
     r = rodar_raiz("ig.py", "naoexiste")
     assert r.returncode == 2

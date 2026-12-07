@@ -391,7 +391,7 @@ para publi, sorteio e dados pessoais, na dúvida, consulte um advogado.
 
 ## Testes
 
-São 408 testes automáticos, que rodam no GitHub a cada envio, em
+São 409 testes automáticos, que rodam no GitHub a cada envio, em
 Linux, Windows e macOS e em várias versões do Python. Eles conferem os dezessete
 scripts (nota do gancho, mapa de batidas, calibragem do gancho, revisão de
 legenda, humanizador, detector, swipe file, caçador de pautas, painel,
