@@ -168,6 +168,82 @@ dele, o número dele, no formato que está funcionando. Passe cada uma para o
 Nunca entregue "faz um reel igual a esse". Entregue uma frase de gancho que ele
 possa falar amanhã.
 
+## Caçador de pautas: o que já explodiu (pautas.py)
+
+O YouTube tem busca pública; o Instagram, não. As ferramentas oficiais da
+Meta mostram o que está em alta, mas nenhuma diz quanto cada vídeo superou a
+própria conta — e é exatamente essa lacuna que esta skill cobre: o usuário
+acha os reels, anota as views e a mediana de cada conta, e o `swipe.py`
+ranqueia pelo múltiplo e dá nome à fórmula do gancho. O `pautas.py` faz o
+mesmo a partir do TSV coletado, e grava o resultado em `pautas.md`.
+
+### Onde achar os reels (fontes oficiais, com os limites)
+
+- **Painel profissional → Inspiração**: reels parecidos com o conteúdo da
+  conta, populares entre os seguidores, e áudios em alta. Só para conta
+  profissional.
+- **Configurações → Tendências do Reels**: áudios e hashtags em alta. O
+  Buffer indica que essa tela é só para contas dos EUA, então talvez não
+  apareça.
+- **App Edits, da Meta**: feed de inspiração com reels em alta, montado
+  pelo algoritmo.
+- **Facebook → Central de inspiração**: lançada em 2023 no painel
+  profissional das páginas, com reels, áudios e hashtags em alta. Sem
+  confirmação de que continua igual hoje: vale abrir o painel profissional
+  da página e conferir.
+
+### O que não existe
+
+- **CrowdTangle**: era exatamente essa ferramenta, mas a Meta encerrou em
+  agosto de 2024.
+- **Meta Content Library**: é a substituta, mas só pesquisadores e
+  checadores de fatos aprovados têm acesso. Não é para marketing.
+- **Biblioteca de Anúncios da Meta**: é pública, mas mostra só anúncios,
+  não posts orgânicos. Mesmo assim, útil para ver o que os concorrentes
+  estão impulsionando.
+- **Não há API nem busca pública** para achar reels em alta com números.
+  Não invente uma, não raspe o Instagram e não prometa o que essas telas
+  não mostram.
+
+### O fluxo
+
+1. Peça ao usuário de 6 a 12 reels achados no Inspiração ou no Edits
+   (mesma regra de contas do passo 1: diretas, vizinhas, gigantes).
+2. Para cada reel, anote conta, seguidores, mediana de views recentes
+   daquela conta, views do reel e o gancho, num TSV igual ao do passo 3.
+3. Rode o caçador de pautas:
+
+```bash
+python3 pautas.py --de coletados.tsv --conta <conta>
+python3 pautas.py --de coletados.tsv --min-multiplo 5 --dias 30
+python3 pautas.py --de coletados.tsv --json
+```
+
+Ele ranqueia pelo múltiplo (a mesma lógica do `swipe.py`), dá nome à
+fórmula do gancho com as 26 fórmulas do `ganchos.json`, mostra o que se
+repete entre os que explodiram e, com `--conta`, grava `pautas.md` na
+pasta da conta. `--dias` só vale quando há datas no arquivo; o TSV
+coletado não tem datas, então o filtro não se aplica e o script avisa.
+Diferente do YouTube, aqui não há padrão de 30 dias: sem `--dias`, não
+há limite de idade — o TSV coletado raramente traz datas, e um padrão
+de 30 dias só faria o script avisar em toda execução.
+`--formato` só vale quando há coluna de formato; sem ela, o script avisa
+e ranqueia tudo.
+
+### O export como segunda opção
+
+Se o usuário já tem o export do Meta Business Suite, o mesmo comando
+aceita o CSV ou TSV dele: o `pautas.py` detecta o formato pelo cabeçalho
+e usa o `importar.py` para calcular a mediana da própria conta. Nesse
+caso `--dias` funciona, porque o export traz as datas.
+
+### Exemplo fictício
+
+`exemplo_coletados.tsv` é uma fixture com 10 reels fictícios no formato
+coletado. Rode `python3 pautas.py --exemplo` para testar o pipeline. A
+saída diz "SEMENTE — exemplo fictício, teste do pipeline, não medição":
+não é medição, não tem veredito e não prova nada sobre nenhum nicho.
+
 ## Saída
 
 Isto é o que o `swipe.py` imprime — copie o formato, não invente outro:

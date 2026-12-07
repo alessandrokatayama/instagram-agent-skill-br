@@ -141,3 +141,27 @@ números do usuário.
 Depois passe as conclusões para o `/ig-plano`, para a próxima semana ser feita
 com a evidência do próprio usuário e não com padrões, e para o `/ig-viral`,
 para o swipe file ser filtrado pelas fórmulas que funcionam nesta conta.
+
+## Painel: todas as contas numa página
+
+Quando o usuário perguntar "como estão as minhas contas" ou "o que eu faço
+essa semana", rode o `painel.py` (nesta pasta). Ele lê, de cada conta, o
+resultado que o `importar.py` gravou com `--saida` e o `pautas.md` que o
+`pautas.py` gravou com `--conta`, e grava uma página `painel.html` na pasta
+base das contas, com o @, a mediana de views, os 3 melhores posts por
+múltiplo e as pautas que explodiram:
+
+```bash
+python3 painel.py            # gera painel.html e imprime o caminho
+python3 painel.py --abrir    # abre a página no navegador no fim
+```
+
+Conta sem dados aparece com "sem dados — exporte do Meta Business Suite".
+O painel não baixa nada e não tem rede: não há API nem busca pública no
+Instagram para atualizar os dados. Para atualizar, exporte de novo do Meta
+Business Suite e rode o `importar.py` (ou o `pautas.py`) antes; o
+`--atualizar` existe só para dizer isso, e não muda o que o painel faz.
+
+O fluxo inteiro, então, é: exporte do Meta Business Suite → `importar.py`
+com `--saida` → `painel.py`. O `pautas.py` do `/ig-viral` alimenta o mesmo
+painel com as pautas de cada conta.

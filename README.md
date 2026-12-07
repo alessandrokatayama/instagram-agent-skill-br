@@ -68,6 +68,31 @@ existem, e roda `python3 -m pytest -q tests` (se o pytest não existir,
 tenta instalá-lo num venv temporário). Se algum script estiver ausente,
 ele avisa qual é e falha, em vez de deixar a skill quebrar no uso.
 
+## O comando ig
+
+Em vez de lembrar o caminho de cada script, use um comando só:
+
+```bash
+ig verificar                       # confere a instalação e diz o que falta
+ig contas criar lia --arroba @lia  # cria, lista, troca e configura contas
+ig painel --abrir                  # todas as suas contas numa página
+ig auditar lia --export insights.csv
+ig pautas --de coletados.tsv       # os reels que explodiram, contra a própria conta
+ig rotina instalar                 # roda tudo sozinho toda semana
+ig ajuda                           # lista tudo
+```
+
+No Mac e no Linux, o `instalar.sh` põe o `ig` no `~/.local/bin`; no
+Windows, o `instalar.bat` põe a pasta do pacote no PATH. Os dois instalam
+só o pytest (a única dependência) e rodam o `verificar.py` no fim. Para
+usar sem instalar, rode `python3 ig.py` dentro da pasta do pacote.
+
+A rotina semanal (`ig rotina instalar | rodar | remover | status`)
+reimporta o export de cada conta, atualiza as pautas do TSV coletado e
+regenera o painel, e grava o `rotina.log`. Nada nela baixa nada: o export
+do Meta Business Suite e a coleta dos reels continuam manuais, porque o
+Instagram não oferece busca nem API.
+
 Ou como plugin:
 
 ```
@@ -366,12 +391,13 @@ para publi, sorteio e dados pessoais, na dúvida, consulte um advogado.
 
 ## Testes
 
-São 351 testes automáticos, que rodam no GitHub a cada envio, em
-Linux, Windows e macOS e em várias versões do Python. Eles conferem os treze
+São 408 testes automáticos, que rodam no GitHub a cada envio, em
+Linux, Windows e macOS e em várias versões do Python. Eles conferem os dezessete
 scripts (nota do gancho, mapa de batidas, calibragem do gancho, revisão de
-legenda, humanizador, detector, swipe file, contas, pontuação do perfil,
-importação de insights, renderização de carrossel, exportação do plano e
-análise de anúncios),
+legenda, humanizador, detector, swipe file, caçador de pautas, painel,
+contas, pontuação do perfil, importação de insights, renderização de
+carrossel, exportação do plano, análise de anúncios, comando único ig e
+verificação da instalação),
 os arquivos de dados (as 26 fórmulas, o léxico e a rubrica) e a coerência
 do pacote: toda skill segue a regra de contas, todo script ou comando que
 uma skill cita existe, e nenhum nome do pacote original ficou para trás.
@@ -409,6 +435,12 @@ precisa ser atualizado junto.
 ## Arquivos
 
 ```
+ig.py                               um comando só para todas as ferramentas
+ig                                  atalho para o ig.py (Mac e Linux)
+ig.bat                              atalho para o ig.py (Windows)
+verificar.py                        confere a instalação e diz o que falta
+instalar.sh                         instala o pytest e o comando ig (Mac e Linux)
+instalar.bat                        instala o pytest e o comando ig (Windows)
 skills/ig-reel/ganchos.json         26 fórmulas: modelo, exemplo, versão de tela,
                                     para que serve, como estraga e uma regex
 skills/ig-reel/gancho.py            o painel de cinco critérios do gancho
@@ -420,9 +452,12 @@ skills/ig-humano/cliches.json       o léxico: 192 termos, 18 classes invisívei
 skills/ig-humano/humanizar.py       as três passadas de limpeza
 skills/ig-humano/detectar.py        o painel de cinco critérios
 skills/ig-viral/swipe.py            ranking por múltiplo e classificação por fórmula
+skills/ig-viral/pautas.py           os reels que explodiram, contra a própria conta
+skills/ig-viral/exemplo_coletados.tsv  10 reels fictícios para testar o pautas.py (não são dados reais)
 skills/ig-perfil/rubrica.json       a nota de 100 pontos do perfil
 skills/ig-perfil/pontuar.py         soma a nota do perfil pela rubrica
 skills/ig-auditoria/importar.py     importa insights do Meta Business Suite
+skills/ig-auditoria/painel.py       todas as contas numa página HTML
 skills/ig-carrossel/render.py       gera os slides a partir do template.html
 skills/ig-carrossel/template.html   template 1080x1350 do carrossel
 skills/ig-plano/exportar.py         exporta o plano semanal para .ics e CSV

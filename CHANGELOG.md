@@ -1,5 +1,57 @@
 # CHANGELOG — instagram-agent-skill-br
 
+## 1.4.0 — não lançado
+
+Paridade com o youtube-agent-skill-br 1.8.0/1.8.1: comando único, caçador
+de pautas, painel, instaladores e rotina semanal. Tag `v1.4.0` a criar
+depois do merge do PR — não criar a tag antes, para a versão publicada
+ser a que passou nos testes da branch.
+
+### Adicionado
+
+- `ig.py` + `ig` + `ig.bat`: comando único com verbos em português
+  (`ig painel`, `ig pautas`, `ig gancho`, `ig auditar CONTA`, `ig rotina`...),
+  espelhando o `yt` do pacote de YouTube. O `@` da conta é opcional.
+- `ig auditar CONTA [--export insights.csv]`: auditoria a partir do
+  export do Meta Business Suite (grava `auditoria.json` na pasta da
+  conta); sem export, mostra o que já existe e como atualizar. Não há
+  busca, scraping ou API: o Instagram não oferece nenhuma.
+- `skills/ig-viral/pautas.py` + `exemplo_coletados.tsv`: os reels que
+  explodiram, contra o normal da própria conta. O fluxo é manual —
+  achar os reels no Painel profissional → Inspiração ou no app Edits,
+  anotar conta, seguidores, mediana, views e gancho num TSV — e o script
+  ranqueia pelo múltiplo (a mesma lógica do `swipe.py`), dá nome à
+  fórmula do gancho e mostra o que se repete. O export do Meta Business
+  Suite entra como segunda opção, detectado pelo cabeçalho. A fixture é
+  fictícia e a saída diz "SEMENTE — exemplo fictício, teste do
+  pipeline, não medição". Documenta as fontes oficiais da Meta e os
+  limites de cada uma (Inspiração só conta profissional; Tendências do
+  Reels possivelmente só EUA; CrowdTangle encerrado em agosto de 2024;
+  Content Library só pesquisadores/checadores; Biblioteca de Anúncios só
+  anúncios).
+- `skills/ig-auditoria/painel.py`: todas as contas numa página HTML
+  (`painel.html`), com mediana, melhores posts por múltiplo e as pautas
+  de cada conta. Não baixa nada: lê os arquivos já gerados.
+- `instalar.sh` e `instalar.bat`: instalam só o pytest, criam o comando
+  `ig` e rodam o `verificar.py` no fim.
+- `ig rotina instalar | rodar | remover | status`: reimporta o export
+  de cada conta, atualiza as pautas do TSV coletado e regenera o painel,
+  e grava o `rotina.log`. Agendada no Agendador de Tarefas do Windows ou
+  no cron, como tarefa `instagram-agent-br`.
+- `verificar.py`: confere Python >= 3.10, pytest, pasta das contas,
+  conta ativa, GitHub e o comando `ig` no PATH; diz se o `IG_GRAPH_TOKEN`
+  está configurado, sem nunca imprimir o valor.
+- Testes passam de 351 para 408 no total desta versão.
+
+### Corrigido
+
+- `--dias` do `pautas.py` não tem padrão de 30 dias (diferente do
+  YouTube): o TSV coletado raramente traz datas, e um padrão só faria o
+  script avisar em toda execução. Sem `--dias`, não há limite de idade.
+- `exemplo_insights.tsv` do caçador renomeado para
+  `exemplo_coletados.tsv`: o conteúdo é o TSV coletado, e o nome antigo
+  confundia com o `exemplo-insights.tsv` do `importar.py`.
+
 ## 1.3.1 — 7 de dezembro de 2026
 
 Correções da validação de 07/12/2026. Testes em `tests/test_correcoes_131.py`.
