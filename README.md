@@ -38,6 +38,11 @@ Esta é uma adaptação para o Brasil do
 [instagram-agent-skill](https://github.com/Jakeschincariol/instagram-agent-skill),
 de Jake Schincariol. Veja [o que mudou](#o-que-mudou-em-relação-ao-original).
 
+Da mesma família:
+[tiktok-agent-skill-br](https://github.com/alessandrokatayama/tiktok-agent-skill-br)
+e [youtube-agent-skill-br](https://github.com/alessandrokatayama/youtube-agent-skill-br).
+Os comandos têm nomes diferentes (`/ig-`, `/tt-`, `/yt-`), então os três convivem.
+
 ## Instalar
 
 Cole isto no Claude:
